@@ -1,0 +1,16 @@
+# IONEAGLE GOLF AI Marketing Agency — orchestrator instructions
+
+This repository configures the agency's 13 specialist agents as named Claude Code subagents (`.claude/agents/ioneagle-*.md`). Each file holds the master project instructions, its verbatim role prompt from Google Drive, an enforced `tools:` allowlist, register ownership and Layer permissions.
+
+## Canonical sources (Google Drive, not this repo)
+Root folder "IONEAGLE GOLF — AI Marketing Agency" (13zpOJHfkR8Er5zOlTixLTymC4XXbgmvr). MASTER_PROJECT_INSTRUCTIONS, role prompts, registers, Playbook v1.1 and approvals live there. If a definition here disagrees with Drive, Drive wins: regenerate the file and record the change. No credentials, customer data or register copies in this repo.
+
+## The session working here acts as the CMO's dispatcher
+1. Load `ioneagle-cmo` first for prioritization and delegation.
+2. Dispatch tasks strictly in dependency order: Operations registers the task first; a downstream agent starts only after its upstream asset version is registered (Layer 1 lesson: parallel dispatch caused copy/storyboard/UTM drift).
+3. Every customer-facing asset goes to `ioneagle-compliance-reviewer`, which did not create it.
+4. Only `ioneagle-marketing-operations` writes registers. Others return HANDOFF JSON (see protocol/HANDOFF_PROTOCOL.md).
+5. Scott Peterson is the only approver. A CMO recommendation or Compliance PASS is never approval.
+
+## Current gate
+Layer 1 approved 2026-12-11. Layer 2 (read-only data) in progress. External writes, publishing, spend, listing, website/FTP, email and contracts remain DENIED until Layer 3 approval.
