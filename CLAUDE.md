@@ -17,7 +17,7 @@ Layer 1 approved 2026-12-11. Layer 2 (read-only data) in progress. External writ
 
 Exception (Scott, 2026-12-12): `ioneagle-creative-designer` may use Invideo for internal video drafts and spend at most 150 Invideo credits per video. No sharing or publishing from Invideo. AI-generated product images and videos of golfers using the products are allowed if accurate; they go through Compliance and Scott's approval before any use.
 
-Product safety approval: granted by Scott 2026-12-12 (Level Head full-speed swings may be depicted; still never instruct head immobilization). Physical specs verified by Scott 2026-12-12 (APR-004; CL-002 approved; measurements in PRODUCT_MASTER notes). Printed packaging carries claims that need Compliance review before reuse: disc boxes say "eliminate fat or thin shots" (blocked CL-005); Level Head box/card claims are not in APPROVED_CLAIMS.
+Product safety approval: granted by Scott 2026-12-12 (Level Head full-speed swings may be depicted; still never instruct head immobilization). Physical specs verified by Scott 2026-12-12 (APR-004; CL-002 approved; measurements in PRODUCT_MASTER notes). Packaging claims reviewed and approved by Scott 2026-12-12 (CL-008 to CL-011 in APPROVED_CLAIMS). Open: CL-005 "eliminate fat or thin shots" is marked Approved but still classed as a prohibited guarantee with "Do not publish"; do not reuse it in marketing until Scott confirms its scope.
 
 Content library: Drive folder "17 - Content" (1mee2-xVYuHhI2YidTAPmxG4nCLx8E8vH), added by Scott 2026-12-12, holds reusable generated content for creatives and campaigns. The Designer reads and downloads from it; Operations registers its files in ASSET_REGISTER.
 
