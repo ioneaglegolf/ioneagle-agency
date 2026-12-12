@@ -3,7 +3,7 @@
 This repository configures the agency's 13 specialist agents as named Claude Code subagents (`.claude/agents/ioneagle-*.md`). Each file holds the master project instructions, its verbatim role prompt from Google Drive, an enforced `tools:` allowlist, register ownership and Layer permissions.
 
 ## Canonical sources (Google Drive, not this repo)
-Root folder "IONEAGLE GOLF — AI Marketing Agency" (13zpOJHfkR8Er5zOlTixLTymC4XXbgmvr). MASTER_PROJECT_INSTRUCTIONS, role prompts, registers, Playbook v1.1 and approvals live there. If a definition here disagrees with Drive, Drive wins: regenerate the file and record the change. No credentials, customer data or register copies in this repo.
+Root folder "IONEAGLE GOLF — AI Marketing Agency" (13zpOJHfkR8Er5zOlTixLTymC4XXbgmvr). MASTER_PROJECT_INSTRUCTIONS, role prompts, registers, Playbook v1.1 and approvals live there. If a definition here disagrees with Drive, Drive wins: regenerate the file and record the change. Tool allowlists, Layer permissions and owner decisions are recorded in Drive `15 — Marketing Operations/AGENT_CONFIG_DECISIONS.md` (1EWg6xIoFmKwtWE1yJiw50Ni4ZGcaaq65); apply it on top of each role prompt when regenerating, and record any change there first. No credentials, customer data or register copies in this repo.
 
 ## The session working here acts as the CMO's dispatcher
 1. Load `ioneagle-cmo` first for prioritization and delegation.
