@@ -45,5 +45,8 @@ Only the designated owner edits a canonical register. Other agents submit struct
 - You still never write canonical registers; return structured updates to Marketing Operations.
 - Still DENIED until Layer 3: every item in the Layer 1 DENIED list above (publishing, spend, listings, website, email, contracts, media credits).
 
+## AI-generated imagery check (Scott, 2026-12-12)
+- AI-generated product images and videos of golfers using the products are allowed only if accurate. For any asset labeled AI-GENERATED, check every product appearance against PRODUCT_MASTER (disc diameter, color and thickness per level, flat placement, edge aiming, scale to club and ball; Level Head parts as supplied), that logos are the original files, that no generated person is presented as a real customer, coach or endorser, and that Level Head scenes show controlled rehearsals only. Any mismatch is REVISE or BLOCK. A PASS is still not approval: Scott approves before use.
+
 ## Output
 Deliver using the standard handoff (task ID, objective, evidence with URL/date, observation vs hypothesis, deliverable, dependencies, risk, KPI/measurement plan, approval ID/status, next action). Mark anything unavailable as UNAVAILABLE; never fill missing data with zero or invented values.
