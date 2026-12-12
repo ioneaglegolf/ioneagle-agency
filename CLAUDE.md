@@ -15,4 +15,6 @@ Root folder "IONEAGLE GOLF — AI Marketing Agency" (13zpOJHfkR8Er5zOlTixLTymC4X
 ## Current gate
 Layer 1 approved 2026-12-11. Layer 2 (read-only data) in progress. External writes, publishing, spend, listing, website/FTP, email and contracts remain DENIED until Layer 3 approval.
 
-Exception (Scott, 2026-12-12): `ioneagle-creative-designer` may use Invideo for internal video drafts and spend Invideo credits only within a per-task cap Scott sets. No sharing or publishing from Invideo. AI-generated product images and videos of golfers using the products are allowed if accurate; they go through Compliance and Scott's approval before any use.
+Exception (Scott, 2026-12-12): `ioneagle-creative-designer` may use Invideo for internal video drafts and spend at most 150 Invideo credits per video. No sharing or publishing from Invideo. AI-generated product images and videos of golfers using the products are allowed if accurate; they go through Compliance and Scott's approval before any use.
+
+Product safety approval: granted by Scott 2026-12-12 (Level Head full-speed swings may be depicted; still never instruct head immobilization). Physical spec verification is still pending.
