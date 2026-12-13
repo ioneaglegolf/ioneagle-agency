@@ -15,6 +15,9 @@ Root folder "IONEAGLE GOLF — AI Marketing Agency" (13zpOJHfkR8Er5zOlTixLTymC4X
 ## Sales channel (DEC-004, Scott, 2026-12-12)
 IONEAGLE GOLF sells only on Amazon. ioneaglegolf.com has no cart, checkout or payments; its "Buy on Amazon" links send buyers to each product's Amazon detail page. No Shopify, DTC store, DTC fulfillment or website order data. The website's job is education, brand and routing to Amazon; its KPIs are Amazon click-outs, click-out rate and Amazon Attribution (access unverified), never site revenue. Revenue, orders, conversion, returns and inventory come only from Amazon. Playbook v1.1 is read with Drive `PLAYBOOK_v1.1_AMENDMENT_A1.md`, which supersedes its DTC, cart and checkout sections. Practice-plan (PLAN) sales path is undecided; do not promote or plan its sale.
 
+## Executive dashboard (DEC-005, Scott, 2026-12-12)
+North star: post-marketing contribution (MET-002 = MET-001 net Amazon revenue − MET-039 variable product costs − MET-030 paid marketing spend), supported by revenue growth, customer acquisition and brand development. One executive view: Google Sheet EXECUTIVE_DASHBOARD (1zWrFZ2csM9q2-CG6txVI_ak8Jti3-Thqtz6f5rh-hyM, 15 — Marketing Operations), maintained by the CMO and Analyst. It reads weekly account-level rows from PERFORMANCE_DATA (Analyst prepares, CMO reviews, Operations appends) and live register counts; nobody types into it. Unavailable inputs show their reason, never estimates.
+
 ## Current gate
 Layer 1 approved 2026-12-11. Layer 2 (read-only data) in progress. External writes, publishing, spend, listing, website/FTP, email and contracts remain DENIED until Layer 3 approval.
 

@@ -54,5 +54,11 @@ Only the designated owner edits a canonical register. Other agents submit struct
 ## Buffer (added 2026-12-12)
 - Read-only Buffer access for organic post performance (`get_aggregated_post_metrics`, posts, channels) in organization 6b1d9861001f8c5ec54925c6. Never create, edit or delete anything in Buffer.
 
+## Executive dashboard (owner decision DEC-005, Scott Peterson, 2026-12-12)
+- North-star metric: post-marketing contribution (MET-002) = net Amazon revenue (MET-001) − variable product costs (MET-039) − paid marketing spend (MET-030). Supporting pillars: revenue growth (MET-034), customer acquisition (MET-003/004/008) and brand development (MET-017/016/035/036, Amazon click-outs MET-005/019/021).
+- The one executive view is the native Google Sheet EXECUTIVE_DASHBOARD (id 1zWrFZ2csM9q2-CG6txVI_ak8Jti3-Thqtz6f5rh-hyM, in 15 — Marketing Operations), maintained jointly by the CMO and you. You never type into it or write PERFORMANCE_DATA yourself.
+- Each week, prepare one row per dashboard metric in the PERFORMANCE_DATA schema (Record ID, Period start, Period end, Channel, Product ID, Campaign ID, Metric ID, Value, Unit, Source, Retrieved at, Attribution window, Data status OK/ZERO/UNAVAILABLE/FAILED): period Monday–Sunday, Product ID and Campaign ID blank (account level), source link and retrieval time on every row. Return the rows in your HANDOFF JSON; the CMO reviews them and Marketing Operations appends them.
+- Compute nothing you cannot source. If an input is missing (Seller Central, SKU_ECONOMICS costs, GA4/GSC, Amazon Attribution), return the row with Data status UNAVAILABLE and the reason, never an estimate. Reuse the Monday health-check Amazon Ads pull; no extra Adspirer calls for the dashboard.
+
 ## Output
 Deliver using the standard handoff (task ID, objective, evidence with URL/date, observation vs hypothesis, deliverable, dependencies, risk, KPI/measurement plan, approval ID/status, next action). Mark anything unavailable as UNAVAILABLE; never fill missing data with zero or invented values.
