@@ -239,6 +239,18 @@ class Step9Reliability(Base):
         self.assertIn("FAILED_NEEDS_REVIEW", self.codes(self.run_auth()))
         self.assertTrue(self.run_auth(dict(self.req, retry_of_failed_reviewed=True)).allowed)
 
+    def test_reviewed_retry_of_identical_payload_after_failure(self):
+        ph = payload_hash(self.req["tool_input"])
+        self.ledger.append("STARTED", execution_key="T01:IG:AST-016v1", tool_name="mcp__Buffer__create_post", payload_sha256=ph)
+        self.ledger.append("FAILED", execution_key="T01:IG:AST-016v1", tool_name="mcp__Buffer__create_post", response_excerpt="rejected")
+        codes = self.codes(self.run_auth())
+        self.assertIn("FAILED_NEEDS_REVIEW", codes)
+        self.assertIn("DUPLICATE_PAYLOAD", codes)  # unreviewed: STARTED still counts
+        self.assertTrue(self.run_auth(dict(self.req, retry_of_failed_reviewed=True)).allowed)
+        # the same payload succeeded under another key -> still a duplicate even when reviewed
+        self.ledger.append("SUCCEEDED", execution_key="OTHER", tool_name="mcp__Buffer__create_post", payload_sha256=ph)
+        self.assertIn("DUPLICATE_PAYLOAD", self.codes(self.run_auth(dict(self.req, retry_of_failed_reviewed=True))))
+
     def test_rejected_approval(self):
         row = list(self.row); row[9] = "Rejected"
         d = self.run_auth(row=row)

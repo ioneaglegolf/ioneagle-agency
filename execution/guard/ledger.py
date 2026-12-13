@@ -73,11 +73,29 @@ class Ledger:
                 state = "SUCCEEDED" if e["event"] == "IMPORTED_EXECUTION" else e["event"]
         return state
 
-    def payload_executed(self, tool_name: str, payload_sha256: str) -> bool:
+    def payload_executed(self, tool_name: str, payload_sha256: str, ignore_failed: bool = False) -> bool:
+        """True if an identical tool call has executed (or may have).
+
+        By default any STARTED counts, because an unconfirmed attempt may have
+        reached the platform. With ignore_failed=True (a reviewed retry), a
+        STARTED whose execution key later recorded FAILED, with no SUCCEEDED,
+        is not counted; SUCCEEDED and IMPORTED_EXECUTION always count.
+        """
+        started_keys = set()
+        failed_keys = set()
         for e in self.entries():
-            if e["event"] in ("STARTED", "SUCCEEDED", "IMPORTED_EXECUTION") and e.get("tool_name") == tool_name and e.get("payload_sha256") == payload_sha256:
+            if e["event"] == "FAILED":
+                failed_keys.add(e.get("execution_key"))
+                continue
+            if e.get("tool_name") != tool_name or e.get("payload_sha256") != payload_sha256:
+                continue
+            if e["event"] in ("SUCCEEDED", "IMPORTED_EXECUTION"):
                 return True
-        return False
+            if e["event"] == "STARTED":
+                if not ignore_failed:
+                    return True
+                started_keys.add(e.get("execution_key"))
+        return bool(started_keys - failed_keys)
 
     def spent(self, account: str, period_key: str) -> float:
         total = 0.0
