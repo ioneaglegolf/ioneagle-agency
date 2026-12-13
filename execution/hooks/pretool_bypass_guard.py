@@ -13,6 +13,9 @@ Denies, in sessions started on this repo:
     only through a pull request Scott approves. IONEAGLE_POLICY_EDIT=1 in the
     Claude Code process environment (not settable from Bash) lifts this for a
     maintenance session.
+  * Google Sheets writes that would set or change the owner-only approval
+    columns of APPROVAL_QUEUE (policy/protected_sheets.json). Sheets range
+    protection cannot do this because the Sheets connector signs in as Scott.
 Fails closed on hook errors for the tools it matches.
 """
 import json
@@ -33,9 +36,76 @@ PROTECTED = re.compile(r"(execution/policy/|execution/guard/|execution/hooks/|in
                        r"integrations/ioneagle_mcp/core/|\.claude/settings(\.local)?\.json$|integrations/config/mcp\.example\.json$)")
 
 
+POLICY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "policy", "protected_sheets.json")
+A1_COLS = re.compile(r"(?:^|!)\$?([A-Z]{1,3})\$?[0-9]*(?::\$?([A-Z]{1,3})\$?[0-9]*)?$")
+
+
+def _col(letters: str) -> int:
+    n = 0
+    for ch in letters:
+        n = n * 26 + (ord(ch) - 64)
+    return n - 1
+
+
+def _range_cols(rng: str) -> tuple[int, int] | None:
+    m = A1_COLS.search(rng.strip().replace("'", ""))
+    if not m:
+        return None
+    a = _col(m.group(1))
+    b = _col(m.group(2)) if m.group(2) else (10 ** 6 if ":" in rng and not m.group(2) else a)
+    return a, b
+
+
+def sheets_decide(tool: str, ti: dict) -> tuple[str, str]:
+    with open(POLICY, encoding="utf-8") as f:
+        prot = json.load(f)["spreadsheets"]
+    blob = json.dumps(ti)
+    sid = next((k for k in prot if k in blob), None)
+    if not sid:
+        return "pass", ""
+    p = prot[sid]
+    cols = set(p["owner_only_columns"].values())
+    name = p.get("name", sid)
+    if tool in p.get("always_deny_tools", []):
+        return "deny", f"IONEAGLE GUARD: {tool} is not allowed on {name}; only Scott changes it."
+    ranges = []
+    for k in ("range", "ranges", "data"):
+        v = ti.get(k)
+        if isinstance(v, str):
+            ranges.append(v)
+        elif isinstance(v, list):
+            ranges += [x if isinstance(x, str) else str((x or {}).get("range", "")) for x in v]
+    values = ti.get("values")
+    if tool.endswith("append_values"):
+        if not isinstance(values, list):
+            return "deny", f"IONEAGLE GUARD: cannot verify the append to {name}; failing closed."
+        start = 0
+        if ranges and _range_cols(ranges[0]):
+            start = _range_cols(ranges[0])[0]
+        for row in values:
+            for i, cell in enumerate(row if isinstance(row, list) else []):
+                c = start + i
+                v = str(cell).strip()
+                if c in cols and v and not (c == p["owner_only_columns"].get("J") and v.lower() == "pending"):
+                    return "deny", (f"IONEAGLE GUARD: an appended {name} row may not set Approver, Status (other than Pending), "
+                                    "Approved at or Approval source. Only Scott records approvals.")
+        return "pass", ""
+    if not ranges:
+        return "deny", f"IONEAGLE GUARD: cannot read the target range of this write to {name}; failing closed."
+    for r in ranges:
+        span = _range_cols(r)
+        if span is None:
+            return "deny", f"IONEAGLE GUARD: unrecognised range '{r}' on {name}; failing closed."
+        if any(span[0] <= c <= span[1] for c in cols):
+            return "deny", f"IONEAGLE GUARD: range '{r}' touches {name} owner-only columns F, J, N or R. Only Scott records approvals."
+    return "pass", ""
+
+
 def decide(event: dict) -> tuple[str, str]:
     tool = event.get("tool_name", "")
     ti = event.get("tool_input", {}) or {}
+    if tool.startswith("mcp__Google_Sheets__"):
+        return sheets_decide(tool, ti)
     if tool == "Bash":
         cmd = str(ti.get("command", ""))
         if HOSTS.search(cmd):

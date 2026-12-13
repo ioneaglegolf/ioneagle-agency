@@ -4,6 +4,8 @@ Run: 2026-12-13, Python 3.13.18, mcp 2.3.0, google-auth 2.63.5, container (no ne
 
 ```
 $ python3 -I integrations/tests/test_integrations.py -v
+test_allows_request_rows_and_other_columns ... ok
+test_denies_approval_column_writes ... ok
 test_allows_normal_work ... ok
 test_denies_alternate_endpoints_and_secret_access ... ok
 test_list_and_call_over_stdio ... ok
@@ -56,8 +58,8 @@ test_unknown_caller_denied ... ok
 test_website_deploy_never_writes ... ok
 test_website_fetch_returns_hash_and_amazon_links ... ok
 test_write_inputs_validated ... ok
-Ran 52 tests in 1.809s
-PASS 52 tests, 0 failures, 0 errors, 0 skipped
+Ran 54 tests in 1.996s
+PASS 54 tests, 0 failures, 0 errors, 0 skipped
 
 $ python3 -I execution/tests/test_guard.py
 PASS 38 tests, 0 failures, 0 errors
@@ -72,7 +74,7 @@ normalize self-test: PASS
 | Successful requests | read_success_envelope, instagram_insights, sheets_read_with_oauth_refresh, website_fetch, live_write_with_valid_approval_executes_once, register_row_append_success, instagram_reply_flow, list_and_call_over_stdio |
 | Invalid inputs | invalid_inputs_rejected_before_any_call (8 cases), write_inputs_validated (6), schema_registration_is_strict, output_schema_enforced |
 | Expired credentials | expired_token_refused_locally, expired_token_rejected_by_platforms (Instagram 190, Buffer UNAUTHORIZED, Google invalid_grant, LWA invalid_grant), missing_credentials, insecure_secret_file_refused, secret_inside_repo_refused |
-| Permission violations | profile_separation, unknown_caller_denied, agent_matrix_and_agent_files, scoped_write_refusals, approval_problems_deny (7 cases), missing_approval_and_unknown_recurring, snapshot_refused_for_live_writes, injected_instruction_in_payload_denied, BypassHook (14 denials) |
+| Permission violations | profile_separation, unknown_caller_denied, agent_matrix_and_agent_files, scoped_write_refusals, approval_problems_deny (7 cases), missing_approval_and_unknown_recurring, snapshot_refused_for_live_writes, injected_instruction_in_payload_denied, BypassHook (14 denials), ApprovalColumnsHook (10 denials, 4 allowed) |
 | Duplicate actions | same_execution_key_never_runs_twice, live_duplicate_post_blocks_write, register_row_id_already_present |
 | Failed external writes | platform_rejection_is_recorded_and_needs_review_to_retry, server_error_after_write_is_outcome_unknown_and_not_retried, timeout_after_write_is_outcome_unknown |
 

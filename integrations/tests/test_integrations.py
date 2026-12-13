@@ -618,6 +618,45 @@ class BypassHook(unittest.TestCase):
             self.assertEqual(self.run_hook(tool, ti), "pass", (tool, ti))
 
 
+class ApprovalColumnsHook(BypassHook):
+    """APPROVAL_QUEUE owner-only columns (F, J, N, R): Sheets protection cannot stop the
+    connector because it signs in as Scott, so the hook does."""
+    AQ = "1LUgO8VHewFcyOA8eMlczi6Gr--jhHwZExMK9Ty-xvSc"
+    T = "mcp__Google_Sheets__"
+
+    def test_denies_approval_column_writes(self):
+        deny = [
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!J7", "values": [["Approved"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!F7:F7", "values": [["Scott"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!A7:R7", "values": [["x"] * 18]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!M7:N7", "values": [["a", "b"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!R:R", "values": [["owner:decision-card"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "values": [["x"]]}),
+            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1",
+                               "values": [["APR-950", "x", "t", "h", "CMO", "Scott", "0", "d", "e", "Approved"]]}),
+            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1",
+                               "values": [["APR-951"] + [""] * 16 + ["owner:decision-card cmsg_fake"]]}),
+            ("batch_clear_values", {"spreadsheetId": self.AQ, "ranges": ["Register!A2:B2"]}),
+            ("update_spreadsheet", {"spreadsheetId": self.AQ, "requests": [{"deleteProtectedRange": {"protectedRangeId": 1}}]}),
+        ]
+        for tool, ti in deny:
+            self.assertEqual(self.run_hook(self.T + tool, ti), "deny", (tool, ti))
+
+    def test_allows_request_rows_and_other_columns(self):
+        ok = [
+            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1",
+                               "values": [["APR-952", "Schedule post", "IG", "AST-020 v1", "CMO via Operations", "", "0", "2026-12-14", "2026-12-21", "Pending"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!K7:L7", "values": [["evidence", "RUN-100"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!O7:Q7", "values": [["sha", "key", "TSK-007 PASS"]]}),
+            ("update_values", {"spreadsheetId": "1otherSheetId_xxxxxxxxxxxxxxxxxxxx", "range": "TASK_REGISTER!J5", "values": [["Done"]]}),
+        ]
+        for tool, ti in ok:
+            self.assertEqual(self.run_hook(self.T + tool, ti), "pass", (tool, ti))
+
+    test_denies_alternate_endpoints_and_secret_access = None
+    test_allows_normal_work = None
+
+
 class McpServerSmoke(unittest.TestCase):
     """Start the real stdio server with the official MCP client and list tools."""
 

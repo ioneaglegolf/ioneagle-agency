@@ -11,7 +11,7 @@
         ]
       },
       {
-        "matcher": "Bash|WebFetch|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit",
+        "matcher": "Bash|WebFetch|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit|mcp__Google_Sheets__(update_values|append_values|batch_clear_values|update_formulas|update_spreadsheet|insert_dimension|copy_sheet_to_another_spreadsheet)",
         "hooks": [
           {
             "type": "command",
