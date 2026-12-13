@@ -1,0 +1,4 @@
+# ioneagle-mcp runtime dependencies (pin exact versions on install; see docs/SETUP.md)
+mcp>=2.3,<3          # official Model Context Protocol Python SDK (server transport only)
+google-auth>=2.40,<3 # official Google auth library (service-account JWT signing)
+# optional: keyring>=25 for macOS Keychain / Windows Credential Manager secret references
