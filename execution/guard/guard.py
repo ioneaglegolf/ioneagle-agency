@@ -405,7 +405,9 @@ class Guard:
 
     def _allow(self, req, appr) -> Decision:
         now = self.now()
-        exp = now + timedelta(minutes=TICKET_TTL_MIN)
+        human = str(req.get("tool_name", "")).startswith("human:")
+        # A human work order lives as long as the approval; a tool ticket 30 minutes.
+        exp = now + timedelta(days=30 if human else 0, minutes=0 if human else TICKET_TTL_MIN)
         if appr:
             aexp = parse_ts(appr.expires)
             if aexp and aexp < exp:
@@ -434,6 +436,11 @@ class Guard:
     def record_human_execution(self, ticket: dict, result: str, evidence: str, executor: str = "Scott"):
         """For tools named human:* (Seller Central, cPanel). The ticket is the
         work order; the person executes and the dispatcher records the outcome."""
+        st = self.ledger.key_state(ticket["execution_key"])
+        if st in ("STARTED", "SUCCEEDED"):
+            raise ValueError(f"DUPLICATE: {ticket['execution_key']} is already {st}")
+        if parse_ts(ticket.get("expires_at")) and self.now() > parse_ts(ticket["expires_at"]):
+            raise ValueError("EXPIRED: work order expired before execution was recorded")
         self.ledger.append("STARTED", execution_key=ticket["execution_key"], tool_name=ticket["tool_name"],
                            payload_sha256=ticket["payload_sha256"], approval_id=ticket["approval_id"], executor=executor,
                            spend_account=ticket.get("spend_account"), spend_period=ticket.get("spend_period"),
