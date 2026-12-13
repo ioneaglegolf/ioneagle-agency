@@ -1,0 +1,10 @@
+{
+  "_doc": "Account-level spend caps enforced by the guard and hook, outside the model. A missing account means spend is denied. Amounts are per period; the ledger sums executed spend in the period.",
+  "version": "2026-12-13.1",
+  "accounts": {
+    "invideo_credits": {"unit": "credits", "period": "per_asset", "cap": 150, "source": "Scott 2026-12-12: at most 150 Invideo credits per video (CLAUDE.md exception)"},
+    "amazon_ads": {"unit": "USD", "period": "day", "cap": 15, "agent_may_change": false, "source": "DEC-007 (Scott 2026-12-13): keep $15/day total; Scott monitors; no agent budget changes"},
+    "meta_ads": {"unit": "USD", "period": "day", "cap": 0, "agent_may_change": false, "source": "No Meta spend approved"},
+    "organic_social": {"unit": "USD", "period": "per_action", "cap": 0, "source": "Organic posts carry no spend"}
+  }
+}

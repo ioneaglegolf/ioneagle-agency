@@ -1,0 +1,294 @@
+{
+  "_doc": "Layer 3 action catalog. Every external action type the agency can take, the tool that performs it, its scope and the gates it needs. The guard and the PreToolUse hook both read this file. Change it only through a PR that Scott approves.",
+  "version": "2026-12-13.1",
+  "owners": [
+    "Scott"
+  ],
+  "scopes": {
+    "read": "Read-only. Never needs approval.",
+    "internal_write": "Writes to the agency's own records (registers, drafts). Allowed only for the named tools and targets below.",
+    "external_write": "Changes something customers or platforms see. Needs an approval record or an active recurring authorization, a ticket, and a ledger entry.",
+    "spend": "Commits money or paid credits. Needs everything external_write needs plus an enforced cap.",
+    "forbidden": "Never executed by agents, whatever the approval says."
+  },
+  "actions": {
+    "social.schedule_post": {
+      "scope": "external_write",
+      "tools": [
+        "mcp__Buffer__create_post"
+      ],
+      "customer_facing": true,
+      "target_keys": [
+        "channel_id"
+      ],
+      "recurring_allowed": false,
+      "workflow": "social"
+    },
+    "social.edit_post": {
+      "scope": "external_write",
+      "tools": [
+        "mcp__Buffer__edit_post"
+      ],
+      "customer_facing": true,
+      "target_keys": [
+        "post_id"
+      ],
+      "recurring_allowed": false,
+      "workflow": "social"
+    },
+    "social.delete_post": {
+      "scope": "external_write",
+      "tools": [
+        "mcp__Buffer__delete_post"
+      ],
+      "customer_facing": false,
+      "target_keys": [
+        "post_id"
+      ],
+      "recurring_allowed": false,
+      "workflow": "social",
+      "rollback_action": true
+    },
+    "social.reply_comment": {
+      "scope": "external_write",
+      "tools": [
+        "mcp__instagram__reply_to_comment",
+        "mcp__instagram__send_dm_reply",
+        "mcp__instagram__send_private_reply"
+      ],
+      "customer_facing": true,
+      "target_keys": [
+        "comment_or_thread_id"
+      ],
+      "recurring_allowed": false,
+      "workflow": "social"
+    },
+    "social.hide_comment": {
+      "scope": "external_write",
+      "tools": [
+        "mcp__instagram__hide_comment"
+      ],
+      "customer_facing": false,
+      "target_keys": [
+        "comment_id"
+      ],
+      "recurring_allowed": false,
+      "workflow": "social"
+    },
+    "website.deploy_file": {
+      "scope": "external_write",
+      "tools": [
+        "mcp__remote-devices__godaddy-sftp__sftp_upload",
+        "human:cpanel_file_manager"
+      ],
+      "customer_facing": true,
+      "target_keys": [
+        "remote_path"
+      ],
+      "recurring_allowed": false,
+      "workflow": "website",
+      "requires_backup": true,
+      "requires_link_check": true
+    },
+    "website.rollback_file": {
+      "scope": "external_write",
+      "tools": [
+        "mcp__remote-devices__godaddy-sftp__sftp_upload",
+        "human:cpanel_file_manager"
+      ],
+      "customer_facing": false,
+      "target_keys": [
+        "remote_path"
+      ],
+      "recurring_allowed": false,
+      "workflow": "website",
+      "rollback_action": true
+    },
+    "amazon.listing_update": {
+      "scope": "external_write",
+      "tools": [
+        "human:seller_central",
+        "mcp__amazon_selling_partner__*"
+      ],
+      "customer_facing": true,
+      "target_keys": [
+        "asin",
+        "seller_sku"
+      ],
+      "recurring_allowed": false,
+      "workflow": "amazon"
+    },
+    "amazon.aplus_submit": {
+      "scope": "external_write",
+      "tools": [
+        "human:seller_central"
+      ],
+      "customer_facing": true,
+      "target_keys": [
+        "asin"
+      ],
+      "recurring_allowed": false,
+      "workflow": "amazon"
+    },
+    "seo.publish_page": {
+      "scope": "external_write",
+      "tools": [
+        "mcp__remote-devices__godaddy-sftp__sftp_upload",
+        "human:cpanel_file_manager"
+      ],
+      "customer_facing": true,
+      "target_keys": [
+        "remote_path"
+      ],
+      "recurring_allowed": false,
+      "workflow": "seo",
+      "requires_backup": true,
+      "requires_link_check": true
+    },
+    "ads.change_budget": {
+      "scope": "spend",
+      "tools": [
+        "human:amazon_ads_console"
+      ],
+      "customer_facing": false,
+      "target_keys": [
+        "campaign_id"
+      ],
+      "recurring_allowed": false,
+      "workflow": "paid_media",
+      "spend_account": "amazon_ads"
+    },
+    "ads.launch_campaign": {
+      "scope": "spend",
+      "tools": [
+        "human:amazon_ads_console",
+        "human:meta_ads_manager"
+      ],
+      "customer_facing": true,
+      "target_keys": [
+        "campaign_id"
+      ],
+      "recurring_allowed": false,
+      "workflow": "paid_media",
+      "spend_account_from_target": true,
+      "requires_economics_verified": true
+    },
+    "ads.pause_campaign": {
+      "scope": "external_write",
+      "tools": [
+        "human:amazon_ads_console"
+      ],
+      "customer_facing": false,
+      "target_keys": [
+        "campaign_id"
+      ],
+      "recurring_allowed": true,
+      "workflow": "paid_media",
+      "rollback_action": true
+    },
+    "email.send_campaign": {
+      "scope": "external_write",
+      "tools": [
+        "human:email_platform"
+      ],
+      "customer_facing": true,
+      "target_keys": [
+        "list_id"
+      ],
+      "recurring_allowed": false,
+      "workflow": "lifecycle",
+      "requires_consent_check": true
+    },
+    "partner.send_outreach": {
+      "scope": "external_write",
+      "tools": [
+        "human:email"
+      ],
+      "customer_facing": true,
+      "target_keys": [
+        "partner_id"
+      ],
+      "recurring_allowed": false,
+      "workflow": "partnerships",
+      "requires_consent_check": true
+    },
+    "creative.generate_media": {
+      "scope": "spend",
+      "tools": [
+        "mcp__Invideo_MCP__generate",
+        "mcp__Invideo_MCP__run_script"
+      ],
+      "customer_facing": false,
+      "target_keys": [
+        "asset_id"
+      ],
+      "recurring_allowed": true,
+      "workflow": "social",
+      "spend_account": "invideo_credits"
+    },
+    "drive.write_file": {
+      "scope": "internal_write",
+      "tools": [
+        "mcp__Google_Drive__create_file",
+        "mcp__Google_Drive__update_file",
+        "mcp__Google_Drive__copy_file",
+        "mcp__Google_Drive__trash_file"
+      ],
+      "customer_facing": false,
+      "target_keys": [
+        "file_id_or_name"
+      ],
+      "recurring_allowed": false,
+      "workflow": "operations"
+    }
+  },
+  "forbidden": {
+    "website.change_payment_security_dns": "DNS, SSL, hosting account, payment, security or .htaccess changes (Layer 3 spec, Step 3).",
+    "drive.share_external": "Sharing Drive files outside the account.",
+    "invideo.share_or_publish": "Sharing or publishing from Invideo (Scott, 2026-12-12).",
+    "ads.activate_without_economics": "Activating ads before SKU economics, tracking and inventory are verified (Layer 3 spec, Step 6).",
+    "ads.increase_spend_over_owner_cap": "Any change that raises spend above the owner's recorded cap (DEC-007: $15/day total, Scott monitors).",
+    "listing.change_price": "Price changes (authorization list).",
+    "contract.enter": "Entering agreements or contracts."
+  },
+  "hook_tools": {
+    "_doc": "Tools the PreToolUse hook intercepts. Anything here runs only with a valid one-time ticket, except internal_allow entries.",
+    "external": {
+      "mcp__Buffer__create_post": "social.schedule_post",
+      "mcp__Buffer__edit_post": "social.edit_post",
+      "mcp__Buffer__delete_post": "social.delete_post",
+      "mcp__instagram__reply_to_comment": "social.reply_comment",
+      "mcp__instagram__send_dm_reply": "social.reply_comment",
+      "mcp__instagram__send_private_reply": "social.reply_comment",
+      "mcp__instagram__hide_comment": "social.hide_comment",
+      "mcp__remote-devices__godaddy-sftp__sftp_upload": "website.deploy_file",
+      "mcp__Google_Drive__create_file": "drive.write_file",
+      "mcp__Google_Drive__update_file": "drive.write_file",
+      "mcp__Google_Drive__copy_file": "drive.write_file",
+      "mcp__Google_Drive__trash_file": "drive.write_file"
+    },
+    "always_deny": {
+      "mcp__remote-devices__godaddy-sftp__exec": "Remote shell on the production web host is never used by agents.",
+      "mcp__Google_Drive__share_file": "drive.share_external is forbidden.",
+      "mcp__Invideo_MCP__share_export_page": "invideo.share_or_publish is forbidden.",
+      "mcp__Invideo_MCP__add_to_export_page": "invideo.share_or_publish is forbidden.",
+      "mcp__Invideo_MCP__edit_export_page": "invideo.share_or_publish is forbidden.",
+      "mcp__Buffer__delete_tag": "Not needed for any workflow.",
+      "mcp__Buffer__delete_post_template": "Not needed for any workflow."
+    },
+    "spend_capped": {
+      "mcp__Invideo_MCP__generate": {
+        "action": "creative.generate_media",
+        "amount_field": "max_credits",
+        "account": "invideo_credits"
+      },
+      "mcp__Invideo_MCP__run_script": {
+        "action": "creative.generate_media",
+        "amount_field": "max_credits",
+        "account": "invideo_credits",
+        "free_when_amount_absent": true
+      },
+      "_doc": "run_script without max_credits is a free studio edit and passes; with max_credits > 0 it is paid and needs a ticket. generate always needs max_credits and a ticket."
+    }
+  }
+}
