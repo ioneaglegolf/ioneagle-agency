@@ -1,6 +1,6 @@
 {
   "_doc": "Layer 3 action catalog. Every external action type the agency can take, the tool that performs it, its scope and the gates it needs. The guard and the PreToolUse hook both read this file. Change it only through a PR that Scott approves.",
-  "version": "2026-12-13.1",
+  "version": "2026-12-13.2",
   "owners": [
     "Scott"
   ],
@@ -15,7 +15,8 @@
     "social.schedule_post": {
       "scope": "external_write",
       "tools": [
-        "mcp__Buffer__create_post"
+        "mcp__Buffer__create_post",
+        "mcp__ioneagle-write__buffer_schedule_post"
       ],
       "customer_facing": true,
       "target_keys": [
@@ -54,7 +55,8 @@
       "tools": [
         "mcp__instagram__reply_to_comment",
         "mcp__instagram__send_dm_reply",
-        "mcp__instagram__send_private_reply"
+        "mcp__instagram__send_private_reply",
+        "mcp__ioneagle-write__instagram_reply_comment"
       ],
       "customer_facing": true,
       "target_keys": [
@@ -79,7 +81,8 @@
       "scope": "external_write",
       "tools": [
         "mcp__remote-devices__godaddy-sftp__sftp_upload",
-        "human:cpanel_file_manager"
+        "human:cpanel_file_manager",
+        "mcp__ioneagle-write__website_deploy_file"
       ],
       "customer_facing": true,
       "target_keys": [
@@ -108,7 +111,8 @@
       "scope": "external_write",
       "tools": [
         "human:seller_central",
-        "mcp__amazon_selling_partner__*"
+        "mcp__amazon_selling_partner__*",
+        "mcp__ioneagle-write__amazon_listing_patch"
       ],
       "customer_facing": true,
       "target_keys": [
@@ -240,6 +244,19 @@
       ],
       "recurring_allowed": false,
       "workflow": "operations"
+    },
+    "register.append_row": {
+      "scope": "internal_write",
+      "tools": [
+        "mcp__ioneagle-write__sheets_append_register_row"
+      ],
+      "customer_facing": false,
+      "target_keys": [
+        "register"
+      ],
+      "recurring_allowed": true,
+      "workflow": "operations",
+      "_doc": "Operations appends one row to a writable register (never APPROVAL_QUEUE or DECISION_LOG). Added by the MCP integration layer."
     }
   },
   "forbidden": {

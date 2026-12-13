@@ -1,0 +1,114 @@
+{
+ "_doc": "Agent permission matrix for ioneagle-mcp. 'callers' is enforced by the server for the process caller (IONEAGLE_MCP_CALLER). 'agents' is the proposed per-subagent allowlist; Claude Code enforces it through each .claude/agents/*.md tools: line once added there (record in Drive AGENT_CONFIG_DECISIONS.md first). No specialist agent ever receives an ioneagle-write tool: only the dispatcher (the CMO's orchestrating session) can call write tools, and every write still needs an approval record.",
+ "version": "2026-12-13.1",
+ "callers": {
+  "dispatcher": [
+   "mcp__ioneagle-read__sheets_read_range",
+   "mcp__ioneagle-read__approval_queue_get",
+   "mcp__ioneagle-read__buffer_list_posts",
+   "mcp__ioneagle-read__buffer_get_post",
+   "mcp__ioneagle-read__buffer_check_schema",
+   "mcp__ioneagle-read__instagram_list_media",
+   "mcp__ioneagle-read__instagram_media_insights",
+   "mcp__ioneagle-read__instagram_list_comments",
+   "mcp__ioneagle-read__ga4_run_report",
+   "mcp__ioneagle-read__amazon_ads_list_profiles",
+   "mcp__ioneagle-read__amazon_ads_list_campaigns",
+   "mcp__ioneagle-read__amazon_sp_get_listing",
+   "mcp__ioneagle-read__website_fetch_page",
+   "mcp__ioneagle-read__integration_status",
+   "mcp__ioneagle-write__sheets_append_register_row",
+   "mcp__ioneagle-write__buffer_schedule_post",
+   "mcp__ioneagle-write__instagram_reply_comment",
+   "mcp__ioneagle-write__amazon_listing_patch",
+   "mcp__ioneagle-write__website_deploy_file",
+   "mcp__ioneagle-write__integration_status_write"
+  ],
+  "read-only": [
+   "mcp__ioneagle-read__sheets_read_range",
+   "mcp__ioneagle-read__approval_queue_get",
+   "mcp__ioneagle-read__buffer_list_posts",
+   "mcp__ioneagle-read__buffer_get_post",
+   "mcp__ioneagle-read__buffer_check_schema",
+   "mcp__ioneagle-read__instagram_list_media",
+   "mcp__ioneagle-read__instagram_media_insights",
+   "mcp__ioneagle-read__instagram_list_comments",
+   "mcp__ioneagle-read__ga4_run_report",
+   "mcp__ioneagle-read__amazon_ads_list_profiles",
+   "mcp__ioneagle-read__amazon_ads_list_campaigns",
+   "mcp__ioneagle-read__amazon_sp_get_listing",
+   "mcp__ioneagle-read__website_fetch_page",
+   "mcp__ioneagle-read__integration_status"
+  ]
+ },
+ "agents": {
+  "ioneagle-cmo": [
+   "mcp__ioneagle-read__sheets_read_range",
+   "mcp__ioneagle-read__approval_queue_get",
+   "mcp__ioneagle-read__integration_status"
+  ],
+  "ioneagle-marketing-operations": [
+   "mcp__ioneagle-read__sheets_read_range",
+   "mcp__ioneagle-read__approval_queue_get",
+   "mcp__ioneagle-read__integration_status"
+  ],
+  "ioneagle-marketing-analyst": [
+   "mcp__ioneagle-read__sheets_read_range",
+   "mcp__ioneagle-read__buffer_list_posts",
+   "mcp__ioneagle-read__buffer_get_post",
+   "mcp__ioneagle-read__instagram_list_media",
+   "mcp__ioneagle-read__instagram_media_insights",
+   "mcp__ioneagle-read__ga4_run_report",
+   "mcp__ioneagle-read__amazon_ads_list_campaigns",
+   "mcp__ioneagle-read__amazon_sp_get_listing",
+   "mcp__ioneagle-read__website_fetch_page"
+  ],
+  "ioneagle-compliance-reviewer": [
+   "mcp__ioneagle-read__sheets_read_range",
+   "mcp__ioneagle-read__approval_queue_get",
+   "mcp__ioneagle-read__website_fetch_page"
+  ],
+  "ioneagle-social-media": [
+   "mcp__ioneagle-read__sheets_read_range",
+   "mcp__ioneagle-read__buffer_list_posts",
+   "mcp__ioneagle-read__buffer_get_post",
+   "mcp__ioneagle-read__instagram_list_media",
+   "mcp__ioneagle-read__instagram_media_insights",
+   "mcp__ioneagle-read__instagram_list_comments"
+  ],
+  "ioneagle-amazon-fba": [
+   "mcp__ioneagle-read__sheets_read_range",
+   "mcp__ioneagle-read__amazon_sp_get_listing",
+   "mcp__ioneagle-read__amazon_ads_list_campaigns",
+   "mcp__ioneagle-read__website_fetch_page"
+  ],
+  "ioneagle-paid-media": [
+   "mcp__ioneagle-read__sheets_read_range",
+   "mcp__ioneagle-read__amazon_ads_list_profiles",
+   "mcp__ioneagle-read__amazon_ads_list_campaigns"
+  ],
+  "ioneagle-seo-aeo": [
+   "mcp__ioneagle-read__sheets_read_range",
+   "mcp__ioneagle-read__ga4_run_report",
+   "mcp__ioneagle-read__website_fetch_page"
+  ],
+  "ioneagle-web-cro": [
+   "mcp__ioneagle-read__sheets_read_range",
+   "mcp__ioneagle-read__ga4_run_report",
+   "mcp__ioneagle-read__website_fetch_page"
+  ],
+  "ioneagle-copywriter": [
+   "mcp__ioneagle-read__sheets_read_range"
+  ],
+  "ioneagle-creative-designer": [
+   "mcp__ioneagle-read__sheets_read_range"
+  ],
+  "ioneagle-crm-lifecycle": [
+   "mcp__ioneagle-read__sheets_read_range"
+  ],
+  "ioneagle-partnerships": [
+   "mcp__ioneagle-read__sheets_read_range"
+  ]
+ },
+ "write_tools_for_agents": []
+}
