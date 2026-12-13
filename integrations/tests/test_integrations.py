@@ -392,12 +392,13 @@ class T(unittest.TestCase):
         self.assertTrue(any("FAILED_NEEDS_REVIEW" in x for x in r2["error"]["details"]["reasons"]))
         self.f.transport.routes.clear()
         self.f.transport.on("POST", BUF, gql_router(buffer_posts(), buffer_created()))
-        # Even a reviewed retry of the identical payload is refused by the PR #8 guard
-        # (DUPLICATE_PAYLOAD counts STARTED events). Conservative; reported to the guard thread.
+        # A reviewed retry of the same key (latest state FAILED) may resend the identical payload.
         r3 = rt.call("buffer_schedule_post", self.f.post_args(dry_run=False, retry_of_failed_reviewed=True))
-        self.assertEqual(r3["error"]["code"], "DUPLICATE")
-        self.assertTrue(any("DUPLICATE_PAYLOAD" in x for x in r3["error"]["details"]["reasons"]))
-        self.assertEqual(len([c for c in self.f.transport.calls if b"createPost" in c["body"]]), 1)
+        self.assertTrue(r3["ok"], r3)
+        self.assertEqual(len([c for c in self.f.transport.calls if b"createPost" in c["body"]]), 2)
+        # ...and once it SUCCEEDED, nothing can send it again, reviewed flag or not.
+        r4 = rt.call("buffer_schedule_post", self.f.post_args(dry_run=False, retry_of_failed_reviewed=True))
+        self.assertEqual(r4["error"]["code"], "DUPLICATE")
 
     def test_server_error_after_write_is_outcome_unknown_and_not_retried(self):
         self.f.transport.on("POST", BUF, gql_router(buffer_posts(), resp(503, {})))

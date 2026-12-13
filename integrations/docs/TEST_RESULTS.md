@@ -56,11 +56,11 @@ test_unknown_caller_denied ... ok
 test_website_deploy_never_writes ... ok
 test_website_fetch_returns_hash_and_amazon_links ... ok
 test_write_inputs_validated ... ok
-Ran 52 tests in 1.962s
+Ran 52 tests in 1.809s
 PASS 52 tests, 0 failures, 0 errors, 0 skipped
 
 $ python3 -I execution/tests/test_guard.py
-PASS 37 tests, 0 failures, 0 errors
+PASS 38 tests, 0 failures, 0 errors
 
 $ python3 -I scripts/ingest/test_normalize.py
 normalize self-test: PASS

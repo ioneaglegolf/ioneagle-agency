@@ -33,7 +33,7 @@ write is a separate approval.
 | F3 | Medium | The bypass hook is pattern matching, not a sandbox; obfuscated commands could evade it. | The real boundary is that credentials exist only in the MCP server's secret files and live writes need two switches. Keep secrets as `file:`/`keyring:` references (default), never `env:` in long-running sessions. |
 | F4 | Medium | Platform details not yet verified against live accounts: Buffer GraphQL field names, Instagram API version and insights metric names, SP-API rate numbers. | Staging checks in SETUP §5 (including `buffer_check_schema`) are mandatory before enabling each connector. |
 | F5 | Low | Hash chains detect edited or deleted middle lines but not removal of the newest lines. | Ops copies the ledger's last hash into WORKFLOW_LOG each day (anchoring). |
-| F6 | Low | PR #8 guard: `DUPLICATE_PAYLOAD` counts any STARTED event, so even a reviewed retry of the identical payload after a definite platform rejection is refused. Safe, but a retry needs a new approval with a new key. | Decide in the guard thread whether reviewed retries of definitely-rejected payloads should pass. |
+| F6 | Resolved | PR #8 guard counted any STARTED event as an executed payload, so a reviewed retry after a definite rejection was refused. Fixed on the PR #8 branch (a20e740); reviewed retries now pass, SUCCEEDED payloads still never resend. | Covered by `test_platform_rejection_is_recorded_and_needs_review_to_retry`. |
 | F7 | Low | Credential renewal is manual (Instagram 60-day token). | `integration_status` warns 7 days ahead; the daily health check can read it. |
 | F8 | Info | No Amazon Ads write tool, no Instagram DM tool, no Drive write tool, no Invideo tool: intentional (DEC-007, customer data, existing guarded connectors). | — |
 
@@ -45,7 +45,7 @@ write is a separate approval.
   of policy files from inside a session; normal work is unaffected (`BypassHook.test_allows_normal_work`).
 
 ## 4. Approval checklist for Scott
-1. Approve this review and the test results (52/52 integration, 37/37 guard).
+1. Approve this review and the test results (52/52 integration, 38/38 guard).
 2. Protect APPROVAL_QUEUE columns F, J, N, R (F1). Required before any live write.
 3. Choose which connectors to provision first (recommended: Sheets read, then Buffer).
 4. Later, per connector: staging checks pass, then a separate approval to set `live_writes: true`.
