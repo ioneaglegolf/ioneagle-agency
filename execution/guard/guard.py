@@ -253,7 +253,8 @@ class Guard:
                 r.append(f"DUPLICATE: execution key '{key}' is already {st}")
             elif st == "FAILED" and not req.get("retry_of_failed_reviewed"):
                 r.append(f"FAILED_NEEDS_REVIEW: '{key}' failed earlier; a retry needs an explicit reviewed retry flag")
-        if tool and self.ledger.payload_executed(tool, payload_hash(tool_input)):
+        reviewed_retry = bool(req.get("retry_of_failed_reviewed")) and self.ledger.key_state(key) == "FAILED"
+        if tool and self.ledger.payload_executed(tool, payload_hash(tool_input), ignore_failed=reviewed_retry):
             r.append("DUPLICATE_PAYLOAD: an identical tool call has already been executed")
         if req.get("live_duplicates"):
             r.append(f"DUPLICATE_LIVE: matching live items already exist: {req['live_duplicates']}")
