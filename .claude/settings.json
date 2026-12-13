@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__Buffer__(create_post|edit_post|delete_post|delete_tag|delete_post_template)|mcp__instagram__(reply_to_comment|send_dm_reply|send_private_reply|hide_comment)|mcp__remote-devices__godaddy-sftp__(sftp_upload|exec)|mcp__Google_Drive__(create_file|update_file|copy_file|trash_file|share_file)|mcp__Invideo_MCP__(generate|run_script|share_export_page|add_to_export_page|edit_export_page)",
+        "hooks": [{"type": "command", "command": "python3 -I \"$CLAUDE_PROJECT_DIR/execution/hooks/pretool_guard.py\""}]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__Buffer__(create_post|edit_post|delete_post)|mcp__instagram__(reply_to_comment|send_dm_reply|send_private_reply|hide_comment)|mcp__remote-devices__godaddy-sftp__sftp_upload|mcp__Google_Drive__(create_file|update_file|copy_file|trash_file)|mcp__Invideo_MCP__(generate|run_script)",
+        "hooks": [{"type": "command", "command": "python3 -I \"$CLAUDE_PROJECT_DIR/execution/hooks/posttool_record.py\""}]
+      }
+    ]
+  }
+}

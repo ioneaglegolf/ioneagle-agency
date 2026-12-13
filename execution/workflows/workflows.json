@@ -1,0 +1,107 @@
+{
+  "_doc": "Stage order and gates for each Layer 3 workflow. execution/guard/workflow.py refuses a transition when the stage's required evidence is missing or a stage is skipped. Owners are agent slugs; 'dispatcher' is the session that holds tickets; 'scott' is the only approver.",
+  "version": "2026-12-13.1",
+  "workflows": {
+    "social": {
+      "stages": [
+        {"id": "research", "owner": "social-media", "needs": []},
+        {"id": "content_plan", "owner": "cmo", "needs": ["task_id"]},
+        {"id": "creative", "owner": "creative-designer", "needs": ["asset_id", "asset_sha256"]},
+        {"id": "copy", "owner": "copywriter", "needs": ["copy_asset_id", "copy_sha256", "claim_ids"]},
+        {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
+        {"id": "approval", "owner": "scott", "needs": ["approval_id"]},
+        {"id": "schedule", "owner": "dispatcher", "needs": ["ticket_id", "duplicate_check=CLEAR"]},
+        {"id": "publish", "owner": "platform", "needs": ["platform_post_id"]},
+        {"id": "verify_live", "owner": "dispatcher", "needs": ["sent_at", "live_check=PASS"]},
+        {"id": "performance", "owner": "marketing-analyst", "needs": ["metrics_retrieval_id"]},
+        {"id": "learn", "owner": "cmo", "needs": ["experiment_id", "cmo_decision"]}
+      ]
+    },
+    "website": {
+      "stages": [
+        {"id": "audit", "owner": "web-cro", "needs": ["audit_ref"]},
+        {"id": "proposal", "owner": "web-cro", "needs": ["change_id", "risk=LOW|MEDIUM"]},
+        {"id": "build", "owner": "web-cro", "needs": ["before_sha256", "after_sha256", "diff_ref"]},
+        {"id": "staging_preview", "owner": "dispatcher", "needs": ["preview_ref"]},
+        {"id": "technical_qa", "owner": "dispatcher", "needs": ["qa_result=PASS", "link_check=PASS"]},
+        {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
+        {"id": "approval", "owner": "scott", "needs": ["approval_id"]},
+        {"id": "backup", "owner": "dispatcher", "needs": ["backup_ref", "backup_sha256"]},
+        {"id": "deploy", "owner": "dispatcher|scott", "needs": ["ticket_id"]},
+        {"id": "verify_live", "owner": "dispatcher", "needs": ["live_sha256", "link_check=PASS"]},
+        {"id": "rollback_ready", "owner": "dispatcher", "needs": ["rollback_tested=PASS"]},
+        {"id": "learn", "owner": "marketing-analyst", "needs": ["experiment_id"]}
+      ]
+    },
+    "amazon": {
+      "stages": [
+        {"id": "listing_audit", "owner": "amazon-fba", "needs": ["current_content_ref", "captured_at"]},
+        {"id": "keyword_analysis", "owner": "amazon-fba", "needs": ["keyword_ref"]},
+        {"id": "optimization", "owner": "copywriter|creative-designer", "needs": ["change_id", "after_content_ref"]},
+        {"id": "policy_check", "owner": "amazon-fba", "needs": ["policy_check=PASS"]},
+        {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
+        {"id": "approval", "owner": "scott", "needs": ["approval_id"]},
+        {"id": "update", "owner": "scott|dispatcher", "needs": ["ticket_id"]},
+        {"id": "verify_live", "owner": "dispatcher|scott", "needs": ["live_capture_ref", "live_check=PASS"]},
+        {"id": "experiment", "owner": "marketing-analyst", "needs": ["experiment_id"]}
+      ]
+    },
+    "seo": {
+      "stages": [
+        {"id": "technical_audit", "owner": "seo-aeo", "needs": ["audit_ref"]},
+        {"id": "topic_discovery", "owner": "seo-aeo", "needs": ["keyword_ref", "value_test=PASS"]},
+        {"id": "brief", "owner": "seo-aeo", "needs": ["brief_id"]},
+        {"id": "production", "owner": "copywriter|creative-designer", "needs": ["asset_id", "asset_sha256"]},
+        {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
+        {"id": "approval", "owner": "scott", "needs": ["approval_id"]},
+        {"id": "publish", "owner": "dispatcher|scott", "needs": ["ticket_id", "backup_ref"]},
+        {"id": "verify_index", "owner": "seo-aeo", "needs": ["live_check=PASS", "structured_data=PASS|NA", "index_status"]},
+        {"id": "visibility", "owner": "marketing-analyst", "needs": ["metrics_retrieval_id"]}
+      ]
+    },
+    "paid_media": {
+      "stages": [
+        {"id": "readiness", "owner": "paid-media", "needs": ["economics_verified=YES", "tracking_verified=YES", "inventory_verified=YES"]},
+        {"id": "draft", "owner": "paid-media", "needs": ["campaign_plan_id", "daily_cap", "stop_rules"]},
+        {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
+        {"id": "approval", "owner": "scott", "needs": ["approval_id", "spend_cap"]},
+        {"id": "launch", "owner": "scott", "needs": ["ticket_id"]},
+        {"id": "monitor", "owner": "marketing-analyst", "needs": ["metrics_retrieval_id"]},
+        {"id": "stop_rule_check", "owner": "paid-media", "needs": ["stop_rule_result"]},
+        {"id": "learn", "owner": "cmo", "needs": ["experiment_id", "cmo_decision"]}
+      ]
+    },
+    "lifecycle": {
+      "stages": [
+        {"id": "journey_design", "owner": "crm-lifecycle", "needs": ["flow_id"]},
+        {"id": "consent_check", "owner": "crm-lifecycle", "needs": ["consent_basis", "consent_check=PASS"]},
+        {"id": "copy", "owner": "copywriter", "needs": ["asset_id", "asset_sha256"]},
+        {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
+        {"id": "approval", "owner": "scott", "needs": ["approval_id"]},
+        {"id": "send", "owner": "scott|dispatcher", "needs": ["ticket_id"]},
+        {"id": "measure", "owner": "marketing-analyst", "needs": ["metrics_retrieval_id"]}
+      ]
+    },
+    "partnerships": {
+      "stages": [
+        {"id": "creator_research", "owner": "partnerships", "needs": ["partner_id", "public_sources"]},
+        {"id": "fit_and_rights", "owner": "partnerships", "needs": ["usage_rights_plan", "disclosure_plan"]},
+        {"id": "outreach_draft", "owner": "partnerships", "needs": ["asset_id", "asset_sha256"]},
+        {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
+        {"id": "approval", "owner": "scott", "needs": ["approval_id"]},
+        {"id": "send", "owner": "scott", "needs": ["ticket_id"]},
+        {"id": "record_consent", "owner": "marketing-operations", "needs": ["consent_record_ref", "rights_record_ref"]}
+      ]
+    },
+    "improvement": {
+      "stages": [
+        {"id": "campaign_closed", "owner": "marketing-operations", "needs": ["campaign_id"]},
+        {"id": "experiment_logged", "owner": "marketing-operations", "needs": ["experiment_id"]},
+        {"id": "analyst_readout", "owner": "marketing-analyst", "needs": ["readout_ref", "metrics_retrieval_id"]},
+        {"id": "cmo_decision", "owner": "cmo", "needs": ["cmo_decision=SCALE|MAINTAIN|REVISE|DISCONTINUE"]},
+        {"id": "priorities_updated", "owner": "marketing-operations", "needs": ["task_register_update"]},
+        {"id": "playbook_update", "owner": "cmo", "needs": ["playbook_change=NONE|PROPOSED"]}
+      ]
+    }
+  }
+}

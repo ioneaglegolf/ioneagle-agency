@@ -21,6 +21,8 @@ North star: post-marketing contribution (MET-002 = MET-001 net Amazon revenue âˆ
 ## Current gate
 Layer 1 approved 2026-12-11. Layer 2 (read-only data) in progress. External writes, publishing, spend, listing, website/FTP, email and contracts remain DENIED until Layer 3 approval.
 
+Layer 3 build (2026-12-13, awaiting Scott's final gate): every external action goes through `execution/` (see execution/docs/OPERATING_MANUAL.md). Run the guard (`execution/guard/cli.py authorize`) against an APPROVAL_QUEUE record before any external write; the PreToolUse hook in `.claude/settings.json` blocks external write tools without a matching one-time ticket. Never work around a denial. Recurring production execution is not enabled.
+
 Exception (Scott, 2026-12-12): `ioneagle-creative-designer` may use Invideo for internal video drafts and spend at most 150 Invideo credits per video. No sharing or publishing from Invideo. AI-generated product images and videos of golfers using the products are allowed if accurate; they go through Compliance and Scott's approval before any use.
 
 Product safety approval: granted by Scott 2026-12-12 (Level Head full-speed swings may be depicted; still never instruct head immobilization). Physical specs verified by Scott 2026-12-12 (APR-004; CL-002 approved; measurements in PRODUCT_MASTER notes). Packaging claims reviewed and approved by Scott 2026-12-12 (CL-008 to CL-011 in APPROVED_CLAIMS). CL-005 "eliminate fat or thin shots" stays on existing printed boxes only, never in new ads; use CL-012 "Learn to eliminate fat or thin shots" instead (Scott, 2026-12-12).

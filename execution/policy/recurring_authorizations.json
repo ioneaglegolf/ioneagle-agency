@@ -1,0 +1,28 @@
+{
+  "_doc": "Documented recurring authorizations. An external action without its own approval record may run only if it matches an Active entry here. Only Scott creates or changes entries, and each needs a DECISION_LOG ID. Empty of external actions until the final Layer 3 gate.",
+  "version": "2026-12-13.1",
+  "authorizations": [
+    {
+      "id": "RA-001",
+      "action_type": "creative.generate_media",
+      "target_pattern": "^AST-[0-9]{3}",
+      "limits": {"max_amount_per_asset": 150, "account": "invideo_credits"},
+      "approver": "Scott",
+      "approved_at": "2026-12-12T00:00:00Z",
+      "expires": "2027-03-31T23:59:59Z",
+      "status": "Active",
+      "evidence": "CLAUDE.md exception (Scott, 2026-12-12): Designer may use Invideo for internal drafts, at most 150 credits per video, no sharing or publishing."
+    },
+    {
+      "id": "RA-002",
+      "action_type": "social.schedule_post",
+      "target_pattern": ".*",
+      "limits": {"max_posts_per_week": 3},
+      "approver": "Scott",
+      "approved_at": "",
+      "expires": "",
+      "status": "Proposed",
+      "evidence": "Proposed for the final gate only. Not active: each post still needs its own APR."
+    }
+  ]
+}
