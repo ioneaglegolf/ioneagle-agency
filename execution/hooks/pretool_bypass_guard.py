@@ -65,6 +65,7 @@ def sheets_decide(tool: str, ti: dict) -> tuple[str, str]:
         return "pass", ""
     p = prot[sid]
     cols = set(p["owner_only_columns"].values())
+    locked = cols | set(p.get("append_only_columns", {}).values())
     name = p.get("name", sid)
     if tool in p.get("always_deny_tools", []):
         return "deny", f"IONEAGLE GUARD: {tool} is not allowed on {name}; only Scott changes it."
@@ -98,6 +99,9 @@ def sheets_decide(tool: str, ti: dict) -> tuple[str, str]:
             return "deny", f"IONEAGLE GUARD: unrecognised range '{r}' on {name}; failing closed."
         if any(span[0] <= c <= span[1] for c in cols):
             return "deny", f"IONEAGLE GUARD: range '{r}' touches {name} owner-only columns F, J, N or R. Only Scott records approvals."
+        if any(span[0] <= c <= span[1] for c in locked):
+            return "deny", (f"IONEAGLE GUARD: range '{r}' would change a value the guard binds to (columns A, C, G, I, M, O, P, Q of {name}). "
+                            "Those are set only when the request row is appended; append a new request with a new Approval ID instead.")
     return "pass", ""
 
 

@@ -636,6 +636,12 @@ class ApprovalColumnsHook(BypassHook):
                                "values": [["APR-950", "x", "t", "h", "CMO", "Scott", "0", "d", "e", "Approved"]]}),
             ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1",
                                "values": [["APR-951"] + [""] * 16 + ["owner:decision-card cmsg_fake"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!G7", "values": [["500"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!I7", "values": [["2027-12-31T00:00:00Z"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!M7", "values": [["ads.change_budget"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!O7:P7", "values": [["sha", "key"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!C7", "values": [["other channel"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!A7", "values": [["APR-005"]]}),
             ("batch_clear_values", {"spreadsheetId": self.AQ, "ranges": ["Register!A2:B2"]}),
             ("update_spreadsheet", {"spreadsheetId": self.AQ, "requests": [{"deleteProtectedRange": {"protectedRangeId": 1}}]}),
         ]
@@ -647,7 +653,10 @@ class ApprovalColumnsHook(BypassHook):
             ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1",
                                "values": [["APR-952", "Schedule post", "IG", "AST-020 v1", "CMO via Operations", "", "0", "2026-12-14", "2026-12-21", "Pending"]]}),
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!K7:L7", "values": [["evidence", "RUN-100"]]}),
-            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!O7:Q7", "values": [["sha", "key", "TSK-007 PASS"]]}),
+            ("update_values", {"spreadsheetId": self.AQ, "range": "Register!D7:E7", "values": [["AST-020 v2", "CMO"]]}),
+            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1",
+                               "values": [["APR-953", "x", "IG", "v1", "CMO", "", "0", "2026-12-14", "2026-12-21T00:00:00Z", "Pending", "", "",
+                                           "social.schedule_post", "", "a" * 64, "K:1", "TSK-007 PASS", ""]]}),
             ("update_values", {"spreadsheetId": "1otherSheetId_xxxxxxxxxxxxxxxxxxxx", "range": "TASK_REGISTER!J5", "values": [["Done"]]}),
         ]
         for tool, ti in ok:

@@ -1,13 +1,33 @@
 {
   "_doc": "Spreadsheets whose approval columns only Scott may change. Sheets column protection cannot stop the claude.ai Sheets connector because it signs in as Scott, so the bypass hook enforces this for repo sessions. Columns are 0-based indexes into the tab's A..R layout.",
-  "version": "2026-12-13.1",
+  "version": "2026-12-13.2",
   "spreadsheets": {
     "1LUgO8VHewFcyOA8eMlczi6Gr--jhHwZExMK9Ty-xvSc": {
       "name": "APPROVAL_QUEUE",
-      "owner_only_columns": {"F": 5, "J": 9, "N": 13, "R": 17},
-      "append_rule": "New request rows may be appended only with Approver (F), Approved at (N) and Approval source (R) empty and Status (J) empty or 'Pending'.",
-      "always_deny_tools": ["mcp__Google_Sheets__batch_clear_values", "mcp__Google_Sheets__update_formulas", "mcp__Google_Sheets__update_spreadsheet",
-                            "mcp__Google_Sheets__insert_dimension", "mcp__Google_Sheets__copy_sheet_to_another_spreadsheet"]
+      "owner_only_columns": {
+        "F": 5,
+        "J": 9,
+        "N": 13,
+        "R": 17
+      },
+      "append_rule": "Owner-only columns F, J, N, R: never set by tools (J may be 'Pending' on append). Append-only columns A, C, G, I, M, O, P, Q (every value the guard binds to): may be set when a request row is appended, never changed afterwards; a changed request is a new row with a new Approval ID. Tools may update only B, D, E, H, K, L.",
+      "always_deny_tools": [
+        "mcp__Google_Sheets__batch_clear_values",
+        "mcp__Google_Sheets__update_formulas",
+        "mcp__Google_Sheets__update_spreadsheet",
+        "mcp__Google_Sheets__insert_dimension",
+        "mcp__Google_Sheets__copy_sheet_to_another_spreadsheet"
+      ],
+      "append_only_columns": {
+        "A": 0,
+        "C": 2,
+        "G": 6,
+        "I": 8,
+        "M": 12,
+        "O": 14,
+        "P": 15,
+        "Q": 16
+      }
     }
   }
 }
