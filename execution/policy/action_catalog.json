@@ -130,6 +130,32 @@
       "recurring_allowed": false,
       "workflow": "amazon"
     },
+    "amazon.store_build_draft": {
+      "scope": "external_write",
+      "tools": [
+        "human:seller_central"
+      ],
+      "customer_facing": true,
+      "target_keys": [
+        "store_brand"
+      ],
+      "recurring_allowed": false,
+      "workflow": "amazon",
+      "note": "Build or edit an Amazon Brand Store DRAFT in Seller Central Stores builder. Never submits for moderation or publishes; that is amazon.store_submit."
+    },
+    "amazon.store_submit": {
+      "scope": "external_write",
+      "tools": [
+        "human:seller_central"
+      ],
+      "customer_facing": true,
+      "target_keys": [
+        "store_brand"
+      ],
+      "recurring_allowed": false,
+      "workflow": "amazon",
+      "note": "Submit a Brand Store draft for Amazon moderation (publishes once approved by Amazon). Needs its own APR."
+    },
     "seo.publish_page": {
       "scope": "external_write",
       "tools": [

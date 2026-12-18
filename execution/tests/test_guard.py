@@ -345,6 +345,32 @@ class WebsiteDeployRollback(Base):
         self.assertEqual(res["status"], "ABORTED")
 
 
+class BrandStoreDraft(Base):
+    """amazon.store_build_draft is human-executed in Seller Central and never covers submission."""
+    def setUp(self):
+        super().setUp()
+        self.tile = os.path.join(self.tmp, "V4-01_hero.png")
+        ex_write(self.tile, b"\x89PNGfake")
+        self.srow = ["APR-T14", "Build Brand Store draft", "Amazon Seller Central, Stores, IONEAGLE GOLF brand", "V4 set",
+                     "CMO via Operations", "Scott", "0", "2026-12-13", "2026-12-20T23:59:00-07:00", "Approved", "test", "",
+                     "amazon.store_build_draft", "2026-12-13T00:00:00Z", sha256_file(self.tile), "T14:STORE-DRAFT:v4",
+                     "TSK-042 r4 PASS", "owner:decision-card cmsg_test"]
+        self.sreq = {"action_type": "amazon.store_build_draft", "origin": "owner", "tool_name": "human:seller_central",
+                     "tool_input": {"work_order": "Build Store draft from V4 set; do not submit"},
+                     "target": {"store_brand": "IONEAGLE GOLF"}, "approval_id": "APR-T14",
+                     "execution_key": "T14:STORE-DRAFT:v4", "content": [{"path": self.tile}],
+                     "compliance_review": {"id": "TSK-042", "result": "PASS"}, "spend": {"amount": 0}}
+
+    def test_draft_build_allowed_with_matching_approval(self):
+        d = self.guard().authorize(self.sreq, load_approvals({"values": [self.header, self.srow]}))
+        self.assertTrue(d.allowed, d.reasons)
+
+    def test_draft_approval_does_not_cover_submit(self):
+        r = dict(self.sreq, action_type="amazon.store_submit")
+        d = self.guard().authorize(r, load_approvals({"values": [self.header, self.srow]}))
+        self.assertIn("INCONSISTENT_ACTION", self.codes(d))
+
+
 class AgentToolScope(unittest.TestCase):
     """Read and write tools are separately scoped: no specialist agent holds an
     external write tool. Only these internal writes are allowed."""
