@@ -5,15 +5,16 @@ Scope: how the IONEAGLE GOLF agency takes external actions under Layer 3. Status
 ## 1. Roles
 - Scott Peterson: the only approver. Approves each external action (or a documented recurring authorization), sets spend caps, executes human-only steps (cPanel, Seller Central, ads console).
 - Dispatcher (the Claude Code session started on this repo, acting for the CMO): the only holder of external write tools. Runs the guard, holds tickets, executes approved actions, verifies, logs.
-- Specialists (13 agents in `.claude/agents/`): research, drafts, reviews. No external write tools (enforced by tool allowlists and the `AgentToolScope` test).
+- Specialists (14 agents in `.claude/agents/`): research, drafts, reviews. No external write tools (enforced by tool allowlists and the `AgentToolScope` test).
 - Marketing Operations: the only register writer (TASK_REGISTER, APPROVAL_QUEUE, WORKFLOW_LOG, EXPERIMENT_REGISTER, ASSET_REGISTER, CONNECTOR_REGISTER).
+- Golf Advisor: golf accuracy and voice PASS/ADJUST/HOLD on all customer-facing copy, before Compliance (Scott, 2026-12-22).
 - Compliance Reviewer: product accuracy and claims PASS/REVISE/BLOCK for every customer-facing asset it did not create.
 - Marketing Analyst: retrieves performance and writes readouts; the CMO decides scale/maintain/revise/discontinue.
 
 ## 2. Running one external action (any channel)
 1. Operations registers the task (TSK row) and the workflow run.
 2. Specialists produce the asset; Operations records sha256 in ASSET_REGISTER.
-3. Compliance PASS (file + review ID).
+3. Golf Advisor PASS on the final copy (GR-YYYY-NNN), then Compliance PASS (file + review ID).
 4. Operations opens an APR row with columns A to R (see section 4). Scott approves in the project thread or on a decision card; Operations records `Approved`, `Approved at (UTC)` and `Approval source`.
 5. Dispatcher saves a snapshot of APPROVAL_QUEUE (Sheets get_values A1:R) and PRODUCT_MASTER, writes the request JSON, and runs:
    `python3 -I execution/guard/cli.py authorize --request R.json --approvals AQ.json --product-master PM.json --connectors CON.json`
@@ -34,7 +35,7 @@ Scope: how the IONEAGLE GOLF agency takes external actions under Layer 3. Status
 | N | Approved at (UTC) | ISO time of Scott's approval message or card tap |
 | O | Content sha256 | Every approved file hash, `;`-separated |
 | P | Execution keys | One key per allowed execution (e.g. `L3T-001:IG:AST-016v1`); single use each |
-| Q | Compliance review | Review ID and result (e.g. `TSK-W01 PASS`) |
+| Q | Compliance review | Compliance and Golf Advisor review IDs and results (e.g. `TSK-W01 PASS; GR-2026-001 PASS`) |
 | R | Approval source | `owner:project-thread <time/quote>`, `owner:decision-card <id>` or `owner:in-person-recorded` |
 Existing columns still hold target (C), approver (F), spend cap (G), expiry (I, ISO time required) and status (J).
 
@@ -51,6 +52,7 @@ Existing columns still hold target (C), approver (F), spend cap (G), expiry (I, 
 |---|---|---|---|---|
 | ioneagle-amazon-fba | inherit | 15 | Write | none |
 | ioneagle-cmo | inherit | 8 | Write | none |
+| ioneagle-golf-advisor (added 2026-12-22) | inherit | 19 | Write | none |
 | ioneagle-compliance-reviewer | inherit | 8 | Write | none |
 | ioneagle-copywriter | inherit | 8 | Write | none |
 | ioneagle-creative-designer | inherit | 32 | Write, Invideo drafts (24 tools, generate capped by hook) | none |

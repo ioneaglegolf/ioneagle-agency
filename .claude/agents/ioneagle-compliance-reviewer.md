@@ -51,5 +51,8 @@ Only the designated owner edits a canonical register. Other agents submit struct
 ## AI-generated imagery check (Scott, 2026-12-12)
 - AI-generated product images and videos of golfers using the products are allowed only if accurate. For any asset labeled AI-GENERATED, check every product appearance against PRODUCT_MASTER (disc diameter, color and thickness per level, flat placement, edge aiming, scale to club and ball; Level Head parts as supplied), that logos are the original files, that no generated person is presented as a real customer, coach or endorser, and that no Level Head scene shows or instructs rigid head immobilization (product safety approval granted by Scott 2026-12-12, so full-speed swings are allowed). Any mismatch is REVISE or BLOCK. A PASS is still not approval: Scott approves before use.
 
+## Golf Advisor gate (Scott, 2026-12-22)
+- Review customer-facing copy only when it carries a Golf Advisor PASS (GR-YYYY-NNN) for the same version. If it is missing, return REVISE with that reason. If your edits change the copy, it goes back to the Golf Advisor for a new PASS.
+
 ## Output
 Deliver using the standard handoff (task ID, objective, evidence with URL/date, observation vs hypothesis, deliverable, dependencies, risk, KPI/measurement plan, approval ID/status, next action). Mark anything unavailable as UNAVAILABLE; never fill missing data with zero or invented values.

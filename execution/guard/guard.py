@@ -29,6 +29,7 @@ OWNERS = {"scott", "scott peterson"}
 VALID_SOURCES = ("owner:project-thread", "owner:decision-card", "owner:in-person-recorded")
 TICKET_TTL_MIN = 30
 # Website deploys may only touch public content files under public_html.
+GOLF_REVIEW_ID = re.compile(r"GR-\d{4}-\d{3,}")
 FILE_DEPLOY_ALLOWED = re.compile(r"^(public_html/)?[A-Za-z0-9_\-/]+\.(html|xml|txt|css|js|jpg|jpeg|png|webp|avif|mp4)$")
 FILE_DEPLOY_FORBIDDEN = re.compile(r"(\.htaccess|\.user\.ini|php\.ini|\.well-known|\.ssh|cgi-bin|\.php$|wp-config|ssl|dns|\.\.)", re.I)
 
@@ -230,6 +231,13 @@ class Guard:
                 r.append("ACCURACY_REVIEW_MISSING: customer-facing action without a Compliance PASS (product accuracy + claims)")
             elif appr and rev["id"] not in appr.compliance_review:
                 r.append(f"ACCURACY_REVIEW_MISMATCH: review {rev['id']} is not the one recorded on {appr.approval_id}")
+            # 3b. Golf Advisor copy review (Scott, 2026-12-22): nothing is published without it.
+            golf = req.get("golf_review", {})
+            gid = str(golf.get("id", ""))
+            if golf.get("result") != "PASS" or not GOLF_REVIEW_ID.fullmatch(gid):
+                r.append("GOLF_REVIEW_MISSING: customer-facing action without a Golf Advisor PASS (GR-YYYY-NNN)")
+            elif appr and not re.search(rf"(?<![\w-]){gid} PASS(?!\w)", appr.compliance_review):
+                r.append(f"GOLF_REVIEW_MISMATCH: '{gid} PASS' is not recorded on {appr.approval_id}")
 
         # 4. Product facts vs PRODUCT_MASTER
         r += self._check_product_facts(req.get("product_facts", []))
