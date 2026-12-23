@@ -17,7 +17,12 @@ with tempfile.TemporaryDirectory() as d:
             campaigns=[{"campaign_id": "A", "spend": 6, "sales": 0}, {"campaign_id": "B", "spend": 4, "sales": 0}]))
     put(raw("RET-2", "CON-006", totals={"spend": 10, "sales": 0, "orders": 0, "impressions": 90, "clicks": 5}))
     put(raw("RET-3", "CON-005", status="UNAVAILABLE", unavailable=["MET-001"]))
+    adhoc = raw("RET-4", "CON-006")
+    del adhoc["parsed"]
+    put(adhoc)
     p = n.plan(d, [])
+    assert [s["Retrieval ID"] for s in p["skipped_files"]] == ["RET-4"], "a file without parsed is skipped, not a crash"
+    assert [(l["Rows"], l["Error"][:7]) for l in p["retrieval_log"] if l["Retrieval ID"] == "RET-4"] == [(0, "skipped")]
     H = p["header"]; rows = [dict(zip(H, r)) for r in p["appends"]]
     get = lambda m, c="": [r for r in rows if r["Metric ID"] == m and r["Campaign ID"] == c]
     assert get("MET-032")[0]["Data status"] == "ZERO", "zero sales must be ZERO, not missing"
