@@ -13,9 +13,11 @@ Denies, in sessions started on this repo:
     only through a pull request Scott approves. IONEAGLE_POLICY_EDIT=1 in the
     Claude Code process environment (not settable from Bash) lifts this for a
     maintenance session.
-  * Google Sheets writes that would set or change the owner-only approval
-    columns of APPROVAL_QUEUE (policy/protected_sheets.json). Sheets range
-    protection cannot do this because the Sheets connector signs in as Scott.
+  * Google Sheets writes to APPROVAL_QUEUE (policy/protected_sheets.json)
+    that set the approval columns F, J, N, R without citing Scott's decision
+    (DEC-063: Operations records Scott's card or message approvals), or that
+    change any value the guard binds to after the request row was appended.
+    Sheets range protection cannot do this: the connector signs in as Scott.
 Fails closed on hook errors for the tools it matches.
 """
 import json
@@ -37,7 +39,8 @@ PROTECTED = re.compile(r"(execution/policy/|execution/guard/|execution/hooks/|in
 
 
 POLICY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "policy", "protected_sheets.json")
-A1_COLS = re.compile(r"(?:^|!)\$?([A-Z]{1,3})\$?[0-9]*(?::\$?([A-Z]{1,3})\$?[0-9]*)?$")
+A1 = re.compile(r"(?:^|!)\$?([A-Z]{1,3})\$?([0-9]*)(?::\$?([A-Z]{1,3})?\$?([0-9]*))?$")
+ISO = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$")
 
 
 def _col(letters: str) -> int:
@@ -47,13 +50,36 @@ def _col(letters: str) -> int:
     return n - 1
 
 
-def _range_cols(rng: str) -> tuple[int, int] | None:
-    m = A1_COLS.search(rng.strip().replace("'", ""))
+def _parse(rng: str):
+    """A1 range -> (first_col, last_col, first_row, last_row); rows None when open."""
+    m = A1.search(rng.strip().replace("'", ""))
     if not m:
         return None
-    a = _col(m.group(1))
-    b = _col(m.group(2)) if m.group(2) else (10 ** 6 if ":" in rng and not m.group(2) else a)
-    return a, b
+    c1 = _col(m.group(1))
+    r1 = int(m.group(2)) if m.group(2) else None
+    if ":" in rng:
+        c2 = _col(m.group(3)) if m.group(3) else 10 ** 6
+        r2 = int(m.group(4)) if m.group(4) else None
+    else:
+        c2, r2 = c1, r1
+    return c1, c2, r1, r2
+
+
+def _citation_problems(p: dict, cells: dict) -> list[str]:
+    """cells: column index -> value for the owner-only columns. Valid only as Scott's recorded decision."""
+    oc = p["owner_only_columns"]
+    rules = p["decision_record"]
+    v = {k: str(cells.get(i, "") if cells.get(i) is not None else "").strip() for k, i in oc.items()}
+    probs = []
+    if v["F"].lower() not in [x.lower() for x in rules["approver_values"]]:
+        probs.append("F (Approver) must be Scott")
+    if v["J"] not in rules["status_values"]:
+        probs.append(f"J (Status) must be one of {rules['status_values']}")
+    if not ISO.match(v["N"]):
+        probs.append("N (Approved at) must be an ISO 8601 time with offset")
+    if not re.match(rules["source_pattern"], v["R"]):
+        probs.append("R (Approval source) must cite owner:decision-card or owner:project-thread and a cmsg_ id")
+    return probs
 
 
 def sheets_decide(tool: str, ti: dict) -> tuple[str, str]:
@@ -64,44 +90,55 @@ def sheets_decide(tool: str, ti: dict) -> tuple[str, str]:
     if not sid:
         return "pass", ""
     p = prot[sid]
-    cols = set(p["owner_only_columns"].values())
-    locked = cols | set(p.get("append_only_columns", {}).values())
+    owner = set(p["owner_only_columns"].values())
+    append_only = set(p.get("append_only_columns", {}).values())
     name = p.get("name", sid)
     if tool in p.get("always_deny_tools", []):
-        return "deny", f"IONEAGLE GUARD: {tool} is not allowed on {name}; only Scott changes it."
-    ranges = []
-    for k in ("range", "ranges", "data"):
-        v = ti.get(k)
-        if isinstance(v, str):
-            ranges.append(v)
-        elif isinstance(v, list):
-            ranges += [x if isinstance(x, str) else str((x or {}).get("range", "")) for x in v]
-    values = ti.get("values")
+        return "deny", f"IONEAGLE GUARD: {tool} is not allowed on {name}."
+    rng, values = ti.get("range"), ti.get("values")
+    if not isinstance(rng, str) or not isinstance(values, list) or not all(isinstance(r, list) for r in values):
+        return "deny", f"IONEAGLE GUARD: cannot read the range and values of this write to {name}; failing closed."
+    span = _parse(rng)
+    if span is None:
+        return "deny", f"IONEAGLE GUARD: unrecognised range '{rng}' on {name}; failing closed."
+    c1, c2, r1, r2 = span
+
     if tool.endswith("append_values"):
-        if not isinstance(values, list):
-            return "deny", f"IONEAGLE GUARD: cannot verify the append to {name}; failing closed."
-        start = 0
-        if ranges and _range_cols(ranges[0]):
-            start = _range_cols(ranges[0])[0]
         for row in values:
-            for i, cell in enumerate(row if isinstance(row, list) else []):
-                c = start + i
-                v = str(cell).strip()
-                if c in cols and v and not (c == p["owner_only_columns"].get("J") and v.lower() == "pending"):
-                    return "deny", (f"IONEAGLE GUARD: an appended {name} row may not set Approver, Status (other than Pending), "
-                                    "Approved at or Approval source. Only Scott records approvals.")
+            cells = {c1 + i: v for i, v in enumerate(row)}
+            set_owner = {c: cells.get(c) for c in owner if str(cells.get(c) if cells.get(c) is not None else "").strip()}
+            j = p["owner_only_columns"]["J"]
+            if not set_owner or (list(set_owner) == [j] and str(set_owner[j]).strip().lower() == "pending"):
+                continue
+            probs = _citation_problems(p, cells)
+            if probs:
+                return "deny", (f"IONEAGLE GUARD: an appended {name} row may set Approver/Status/Approved at/Approval source only as "
+                                f"Scott's recorded decision (DEC-063): {'; '.join(probs)}.")
         return "pass", ""
-    if not ranges:
-        return "deny", f"IONEAGLE GUARD: cannot read the target range of this write to {name}; failing closed."
-    for r in ranges:
-        span = _range_cols(r)
-        if span is None:
-            return "deny", f"IONEAGLE GUARD: unrecognised range '{r}' on {name}; failing closed."
-        if any(span[0] <= c <= span[1] for c in cols):
-            return "deny", f"IONEAGLE GUARD: range '{r}' touches {name} owner-only columns F, J, N or R. Only Scott records approvals."
-        if any(span[0] <= c <= span[1] for c in locked):
-            return "deny", (f"IONEAGLE GUARD: range '{r}' would change a value the guard binds to (columns A, C, G, I, M, O, P, Q of {name}). "
+
+    touched = lambda cols: sorted(c for c in cols if c1 <= c <= c2)
+    if not touched(owner):
+        bad = [c for c in touched(append_only)
+               if any(c - c1 < len(row) and row[c - c1] is not None for row in values)]
+        if bad:
+            return "deny", (f"IONEAGLE GUARD: range '{rng}' would change a value the guard binds to (columns A, C, G, I, M, O, P, Q of {name}). "
                             "Those are set only when the request row is appended; append a new request with a new Approval ID instead.")
+        return "pass", ""
+    # Recording Scott's decision on an existing row (DEC-063): one row, all four owner-only columns,
+    # append-only columns left null (skipped by the Sheets API, so unchanged).
+    if r1 is None or r1 != r2 or len(values) != 1:
+        return "deny", f"IONEAGLE GUARD: recording a decision on {name} must target exactly one row (e.g. Register!F7:R7)."
+    if touched(owner) != sorted(owner):
+        return "deny", f"IONEAGLE GUARD: recording a decision on {name} must set F, J, N and R together in one write (e.g. Register!F7:R7)."
+    row = values[0]
+    cells = {c1 + i: v for i, v in enumerate(row)}
+    changed_bound = [c for c in touched(append_only) if cells.get(c) is not None]
+    if changed_bound:
+        return "deny", (f"IONEAGLE GUARD: when recording a decision, leave columns G, I, M, O, P, Q of {name} as null "
+                        "(skipped) so the approved request cannot change.")
+    probs = _citation_problems(p, cells)
+    if probs:
+        return "deny", f"IONEAGLE GUARD: this {name} write does not cite Scott's decision (DEC-063): {'; '.join(probs)}."
     return "pass", ""
 
 

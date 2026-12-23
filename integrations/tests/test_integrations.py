@@ -619,12 +619,22 @@ class BypassHook(unittest.TestCase):
 
 
 class ApprovalColumnsHook(BypassHook):
-    """APPROVAL_QUEUE owner-only columns (F, J, N, R): Sheets protection cannot stop the
-    connector because it signs in as Scott, so the hook does."""
+    """APPROVAL_QUEUE: Sheets protection cannot stop the connector (it signs in as Scott), so the
+    hook does. DEC-063: Operations records Scott's card/message decisions in F, J, N, R, but only
+    with a citation; values the guard binds to never change after the request row is appended."""
     AQ = "1LUgO8VHewFcyOA8eMlczi6Gr--jhHwZExMK9Ty-xvSc"
     T = "mcp__Google_Sheets__"
+    SRC = "owner:decision-card cmsg_01X8ru6S8FNjbUwUgPP6zNQVEz7Z"
 
-    def test_denies_approval_column_writes(self):
+    def decision(self, F="Scott", J="Approved", N="2026-12-23T02:30:00Z", R=None, **over):
+        # Register!F7:R7 -> F G H I J K L M N O P Q R ; None = skipped by the Sheets API
+        row = [F, None, None, None, J, None, None, None, N, None, None, None, R if R is not None else self.SRC]
+        idx = {"G": 1, "H": 2, "I": 3, "K": 5, "L": 6, "M": 7, "O": 9, "P": 10, "Q": 11}
+        for k, v in over.items():
+            row[idx[k]] = v
+        return {"spreadsheetId": self.AQ, "range": "Register!F7:R7", "values": [row]}
+
+    def test_denies_uncited_or_binding_changes(self):
         deny = [
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!J7", "values": [["Approved"]]}),
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!F7:F7", "values": [["Scott"]]}),
@@ -632,31 +642,44 @@ class ApprovalColumnsHook(BypassHook):
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!M7:N7", "values": [["a", "b"]]}),
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!R:R", "values": [["owner:decision-card"]]}),
             ("update_values", {"spreadsheetId": self.AQ, "values": [["x"]]}),
-            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1",
-                               "values": [["APR-950", "x", "t", "h", "CMO", "Scott", "0", "d", "e", "Approved"]]}),
-            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1",
-                               "values": [["APR-951"] + [""] * 16 + ["owner:decision-card cmsg_fake"]]}),
+            ("update_values", self.decision(R="owner:decision-card")),                  # no cmsg_ id
+            ("update_values", self.decision(R="agent:cmo cmsg_01X8ru6S8FNjbUwUgPP6zNQV")),  # not an owner channel
+            ("update_values", self.decision(F="CMO")),
+            ("update_values", self.decision(J="Pending")),
+            ("update_values", self.decision(N="yesterday")),
+            ("update_values", self.decision(G="500")),                                    # spend cap changed while approving
+            ("update_values", self.decision(I="2027-12-31T00:00:00Z")),                   # expiry extended
+            ("update_values", self.decision(P="OTHER:KEY")),
+            ("update_values", {**self.decision(), "range": "Register!F7:R8", "values": self.decision()["values"] * 2}),
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!G7", "values": [["500"]]}),
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!I7", "values": [["2027-12-31T00:00:00Z"]]}),
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!M7", "values": [["ads.change_budget"]]}),
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!O7:P7", "values": [["sha", "key"]]}),
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!C7", "values": [["other channel"]]}),
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!A7", "values": [["APR-005"]]}),
+            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1",
+                               "values": [["APR-950", "x", "t", "h", "CMO", "Scott", "0", "d", "e", "Approved"]]}),
+            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1",
+                               "values": [["APR-951"] + [""] * 16 + ["owner:decision-card cmsg_fake"]]}),
             ("batch_clear_values", {"spreadsheetId": self.AQ, "ranges": ["Register!A2:B2"]}),
             ("update_spreadsheet", {"spreadsheetId": self.AQ, "requests": [{"deleteProtectedRange": {"protectedRangeId": 1}}]}),
         ]
         for tool, ti in deny:
             self.assertEqual(self.run_hook(self.T + tool, ti), "deny", (tool, ti))
 
-    def test_allows_request_rows_and_other_columns(self):
+    def test_allows_cited_decisions_requests_and_free_columns(self):
+        req = ["APR-952", "Schedule post", "IG", "AST-020 v1", "CMO via Operations", "", "0", "2026-12-24", "2026-12-31T00:00:00Z", "Pending",
+               "", "", "social.schedule_post", "", "a" * 64, "K:1", "TSK-007 PASS", ""]
+        cited = req[:5] + ["Scott"] + req[6:9] + ["Approved", "Scott approved by card", ""] + [req[12], "2026-12-23T02:30:00Z"] + req[14:17] + [self.SRC]
         ok = [
-            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1",
-                               "values": [["APR-952", "Schedule post", "IG", "AST-020 v1", "CMO via Operations", "", "0", "2026-12-14", "2026-12-21", "Pending"]]}),
+            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1", "values": [req[:10]]}),
+            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1", "values": [req]}),
+            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1", "values": [cited]}),
+            ("update_values", self.decision()),
+            ("update_values", self.decision(J="Rejected", K="Scott declined in thread")),
+            ("update_values", self.decision(R="owner:project-thread cmsg_01X8ru6S8FNjbUwUgPP6zNQVEz7Z")),
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!K7:L7", "values": [["evidence", "RUN-100"]]}),
             ("update_values", {"spreadsheetId": self.AQ, "range": "Register!D7:E7", "values": [["AST-020 v2", "CMO"]]}),
-            ("append_values", {"spreadsheetId": self.AQ, "range": "Register!A1",
-                               "values": [["APR-953", "x", "IG", "v1", "CMO", "", "0", "2026-12-14", "2026-12-21T00:00:00Z", "Pending", "", "",
-                                           "social.schedule_post", "", "a" * 64, "K:1", "TSK-007 PASS", ""]]}),
             ("update_values", {"spreadsheetId": "1otherSheetId_xxxxxxxxxxxxxxxxxxxx", "range": "TASK_REGISTER!J5", "values": [["Done"]]}),
         ]
         for tool, ti in ok:

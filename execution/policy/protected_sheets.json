@@ -1,6 +1,6 @@
 {
   "_doc": "Spreadsheets whose approval columns only Scott may change. Sheets column protection cannot stop the claude.ai Sheets connector because it signs in as Scott, so the bypass hook enforces this for repo sessions. Columns are 0-based indexes into the tab's A..R layout.",
-  "version": "2026-12-13.2",
+  "version": "2026-12-23.1",
   "spreadsheets": {
     "1LUgO8VHewFcyOA8eMlczi6Gr--jhHwZExMK9Ty-xvSc": {
       "name": "APPROVAL_QUEUE",
@@ -10,7 +10,7 @@
         "N": 13,
         "R": 17
       },
-      "append_rule": "Owner-only columns F, J, N, R: never set by tools (J may be 'Pending' on append). Append-only columns A, C, G, I, M, O, P, Q (every value the guard binds to): may be set when a request row is appended, never changed afterwards; a changed request is a new row with a new Approval ID. Tools may update only B, D, E, H, K, L.",
+      "append_rule": "Append: F, J, N, R either empty (J may be 'Pending') or a full citation of Scott's decision. Update: either touch none of F, J, N, R (and no non-null value in A, C, G, I, M, O, P, Q), or record a decision on one row with F, J, N, R valid and G, I, M, O, P, Q null. Tools may otherwise update only B, D, E, H, K, L.",
       "always_deny_tools": [
         "mcp__Google_Sheets__batch_clear_values",
         "mcp__Google_Sheets__update_formulas",
@@ -27,6 +27,19 @@
         "O": 14,
         "P": 15,
         "Q": 16
+      },
+      "decision_record": {
+        "_doc": "DEC-063 (Scott, 2026-12-23): when Scott approves by decision card or project-thread message, Operations records it. A write to F/J/N/R passes only if it cites that decision.",
+        "approver_values": [
+          "Scott",
+          "Scott Peterson"
+        ],
+        "status_values": [
+          "Approved",
+          "Rejected",
+          "Revoked"
+        ],
+        "source_pattern": "^owner:(decision-card|project-thread)\\b.*\\bcmsg_[A-Za-z0-9]{10,}"
       }
     }
   }
