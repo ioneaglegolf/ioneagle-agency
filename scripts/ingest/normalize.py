@@ -17,6 +17,8 @@ Rules (Layer 2 build spec, Step 3):
 - currency: ISO code (USD); values rounded to cents for money
 - product IDs = ASIN; campaign IDs = platform campaign ID; metric IDs from METRICS_DICTIONARY
 - dedupe by Record key; same key + same value = skip; same key + new value = update (restatement)
+- an OK raw file without a "parsed" object (an ad-hoc pull) is not loaded: it is listed in the plan's
+  skipped_files and flagged in retrieval_log, so the run can report it
 - missing is never zero: status OK | ZERO | UNAVAILABLE | FAILED, with a Status reason
 """
 import argparse, glob, hashlib, json, os
@@ -121,10 +123,17 @@ def plan(raw_dir, existing, since=None):
     next_id = 1 + max([int(r["Record ID"].split("-")[1]) for r in existing if r.get("Record ID", "").startswith("PD-")] or [0])
     files = sorted(glob.glob(os.path.join(raw_dir, "*", "*", "RET-*.json")),
                    key=lambda p: os.path.basename(p))
-    appends, updates, skips, checks, log = [], [], [], [], []
+    appends, updates, skips, checks, log, skipped_files = [], [], [], [], [], []
     for path in files:
         raw = json.load(open(path))
         if since and raw["retrieval_id"] < since:
+            continue
+        if raw["status"] == "OK" and not isinstance(raw.get("parsed"), dict):
+            why = 'skipped: no "parsed" object (ad-hoc file, not loaded)'
+            skipped_files.append({"Retrieval ID": raw["retrieval_id"], "Raw file": path, "why": why})
+            log.append({"Retrieval ID": raw["retrieval_id"], "Connector ID": raw["connector_id"],
+                        "Source": raw["source"], "Retrieved at": raw["retrieved_at_utc"], "Status": raw["status"],
+                        "Error": why, "Rows": 0, "Raw file": path})
             continue
         rows, ch = transform(raw, path)
         checks += ch
@@ -151,7 +160,8 @@ def plan(raw_dir, existing, since=None):
                                 "why": "restatement by source"})
                 old.update({k: r[k] for k in ("Value", "Data status", "Retrieved at", "Retrieval ID", "Raw file", "Status reason")})
     return {"header": HEADER, "appends": [[a.get(h, "") for h in HEADER] for a in appends],
-            "updates": updates, "skips": skips, "reconciliation": checks, "retrieval_log": log}
+            "updates": updates, "skips": skips, "reconciliation": checks, "retrieval_log": log,
+            "skipped_files": skipped_files}
 
 
 if __name__ == "__main__":
@@ -166,4 +176,5 @@ if __name__ == "__main__":
     json.dump(out, open(a.out, "w"), indent=1)
     print(json.dumps({"appends": len(out["appends"]), "updates": len(out["updates"]), "skips": len(out["skips"]),
                       "reconciliation_pass": all(c["pass"] for c in out["reconciliation"]),
-                      "retrievals": [(l["Retrieval ID"], l["Status"]) for l in out["retrieval_log"]]}, indent=1))
+                      "retrievals": [(l["Retrieval ID"], l["Status"]) for l in out["retrieval_log"]],
+                      "skipped_files": out["skipped_files"]}, indent=1))
