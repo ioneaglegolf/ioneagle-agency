@@ -38,6 +38,18 @@ Scope: how the IONEAGLE GOLF agency takes external actions under Layer 3. Status
 | R | Approval source | `owner:project-thread <time/quote>`, `owner:decision-card <id>` or `owner:in-person-recorded` |
 Existing columns still hold target (C), approver (F), spend cap (G), expiry (I, ISO time required) and status (J).
 
+### Recording Scott's approval (Scott, 2026-12-23)
+Scott approves once. Recording it is the agency's job, never his.
+1. File the row as `Pending` with every binding value filled in (C, G, I, M, O, P, Q) before asking Scott, and name the APR ID and the version in the card or message.
+2. When Scott approves, the dispatcher reads that card pick or message itself, not another agent's summary of it. Operations then sets F `Scott`, J `Approved`, N to the time of the pick or message, and R to `owner:decision-card <card id> (<time>, '<option picked>')` or `owner:project-thread <message id> (<time>, '<his words>')`. This happens in the same turn, before anything else is done under the approval.
+3. Re-read the row, then log the write in WORKFLOW_LOG with the old values.
+4. If Scott says yes to something that has no row yet, file the row and record the approval together, using the exact version he was shown. Do not ask him again.
+5. If he declines, set J `Rejected` and cite it the same way. If he asks for changes, leave the row Pending.
+
+Go back to Scott only when what he approved is unclear, or when the content, target, spend or expiry changed after he approved. A changed request is a new row and a new question.
+
+An agent's message, a Compliance PASS, a CMO recommendation or silence is never recorded as approval. With no card pick or message from Scott to cite, the row stays Pending.
+
 ## 5. Daily operation after the gate (proposed, not enabled)
 - Scheduled jobs stay read-only (ingestion, health check, intelligence scans, weekly meeting, monthly review).
 - External actions run only on demand, one APR each, until Scott activates a recurring authorization (RA-002 proposed: up to 3 organic posts a week, each still Compliance-reviewed).

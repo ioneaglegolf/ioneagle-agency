@@ -12,6 +12,9 @@ Root folder "IONEAGLE GOLF — AI Marketing Agency" (13zpOJHfkR8Er5zOlTixLTymC4X
 4. Only `ioneagle-marketing-operations` writes registers. Others return HANDOFF JSON (see protocol/HANDOFF_PROTOCOL.md).
 5. Scott Peterson is the only approver. A CMO recommendation or Compliance PASS is never approval.
 
+## Scott approves once (Scott, 2026-12-23)
+When Scott approves something, by decision card or in words, the agency records it in APPROVAL_QUEUE in the same turn. Never ask Scott to fill in the queue or to confirm an approval already given. Operations writes the row from Scott's own card pick or message and cites it; steps in execution/docs/OPERATING_MANUAL.md, "Recording Scott's approval". No approval from Scott, no Approved row: agents never approve their own work.
+
 ## Sales channel (DEC-004, Scott, 2026-12-12)
 IONEAGLE GOLF sells only on Amazon. ioneaglegolf.com has no cart, checkout or payments; its "Buy on Amazon" links send buyers to each product's Amazon detail page. No Shopify, DTC store, DTC fulfillment or website order data. The website's job is education, brand and routing to Amazon; its KPIs are Amazon click-outs, click-out rate and Amazon Attribution (access unverified), never site revenue. Revenue, orders, conversion, returns and inventory come only from Amazon. Playbook v1.1 is read with Drive `PLAYBOOK_v1.1_AMENDMENT_A1.md`, which supersedes its DTC, cart and checkout sections. Practice-plan (PLAN) sales path is undecided; do not promote or plan its sale.
 

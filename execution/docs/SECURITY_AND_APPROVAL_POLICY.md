@@ -9,6 +9,11 @@ Extends Drive EXECUTIVE_APPROVAL_POLICY.md (proposed policy) and DEPLOYMENT_GATE
 - Two rows with the same Approval ID invalidate both.
 - A Compliance PASS or a CMO recommendation is never approval.
 
+## Who records an approval (Scott, 2026-12-23)
+- Scott approves once, on a decision card or in words. Operations records it, including Approver, Status, Approved at and Approval source. Scott is never asked to fill in the queue.
+- The control is the citation: R must point to Scott's own card pick or message, which anyone can open and compare with the row. An Approved row whose source cannot be found is invalid; set it back to Pending and tell Scott.
+- Do not add a hook or sheet lock that stops Operations from writing these columns. It would send the data entry back to Scott.
+
 ## Separation of read and write tools
 - Specialists hold read tools and internal drafting tools only (test `AgentToolScope`).
 - External write tools are gated by the PreToolUse hook: no ticket for the exact payload, no call. Always denied: remote shell on the web host, Drive external sharing, Invideo sharing/publishing, Buffer tag/template deletion.
