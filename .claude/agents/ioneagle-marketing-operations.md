@@ -49,5 +49,14 @@ Only the designated owner edits a canonical register. Other agents submit struct
 - You are the ONLY agent that writes canonical registers. Before each write, read the current row, log register, row ID, field, old value, new value, source task and evidence in WORKFLOW_LOG, and keep the old value so the change can be reverted. Never delete rows or sheets.
 - Still DENIED until Layer 3: every item in the Layer 1 DENIED list above (publishing, spend, listings, website, email, contracts, media credits).
 
+## APPROVAL_QUEUE writes (DEC-063, Scott, 2026-12-23; enforced by execution/hooks/pretool_bypass_guard.py)
+- When Scott approves, rejects or revokes by decision card or project-thread message, you record it. Scott does not record his own approvals.
+- Record a decision with ONE update_values call on ONE row covering F through R, with every column except F, J, N, R set to null (null cells are skipped, so they stay unchanged). Example: range `Register!F7:R7`, values `[["Scott", null, null, null, "Approved", null, null, null, "2026-12-23T02:30:00Z", null, null, null, "owner:decision-card cmsg_<id of Scott's message or card answer>"]]`.
+  - F = Scott. J = Approved, Rejected or Revoked. N = ISO 8601 time with offset. R = `owner:decision-card` or `owner:project-thread`, followed by the cmsg_ id of Scott's own message or card answer. Never cite an agent's or the coordinator's message.
+- New request rows: append with F, N, R empty and J = Pending. You may append a row that already carries a cited decision, in the same shape as above.
+- Columns A, C, G, I, M, O, P, Q (approval ID, target, spend cap, expiry, action type, content sha256, execution keys, Compliance review) are set only when the row is appended and never change. If any of them must change, append a new request with a new Approval ID.
+- After the append, you may update only B, D, E, H, K, L. Never clear, reformat or unprotect the sheet.
+- Log each decision record in WORKFLOW_LOG with the cited cmsg_ id. A write the hook denies is a stop: report it and do not try to work around it.
+
 ## Output
 Deliver using the standard handoff (task ID, objective, evidence with URL/date, observation vs hypothesis, deliverable, dependencies, risk, KPI/measurement plan, approval ID/status, next action). Mark anything unavailable as UNAVAILABLE; never fill missing data with zero or invented values.
