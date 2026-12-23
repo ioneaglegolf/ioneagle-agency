@@ -1,12 +1,15 @@
 {
   "_doc": "Documented recurring authorizations. An external action without its own approval record may run only if it matches an Active entry here. Only Scott creates or changes entries, and each needs a DECISION_LOG ID. Empty of external actions until the final Layer 3 gate.",
-  "version": "2026-12-13.1",
+  "version": "2026-12-13.2",
   "authorizations": [
     {
       "id": "RA-001",
       "action_type": "creative.generate_media",
       "target_pattern": "^AST-[0-9]{3}",
-      "limits": {"max_amount_per_asset": 150, "account": "invideo_credits"},
+      "limits": {
+        "max_amount_per_asset": 150,
+        "account": "invideo_credits"
+      },
       "approver": "Scott",
       "approved_at": "2026-12-12T00:00:00Z",
       "expires": "2027-03-31T23:59:59Z",
@@ -17,12 +20,27 @@
       "id": "RA-002",
       "action_type": "social.schedule_post",
       "target_pattern": ".*",
-      "limits": {"max_posts_per_week": 3},
+      "limits": {
+        "max_posts_per_week": 3
+      },
       "approver": "Scott",
       "approved_at": "",
       "expires": "",
       "status": "Proposed",
       "evidence": "Proposed for the final gate only. Not active: each post still needs its own APR."
+    },
+    {
+      "id": "RA-003",
+      "action_type": "register.append_row",
+      "target_pattern": "^(TASK_REGISTER|WORKFLOW_LOG|EXPERIMENT_REGISTER)$",
+      "limits": {
+        "rows_per_call": 1
+      },
+      "approver": "Scott",
+      "approved_at": "",
+      "expires": "",
+      "status": "Proposed",
+      "evidence": "Proposed: Scott allowed Layer 3 register row writes on 2026-12-13 16:00Z in the Layer 3 thread. Becomes Active only when Scott sets approved_at/expires and status in an approved PR, with a DECISION_LOG ID."
     }
   ]
 }

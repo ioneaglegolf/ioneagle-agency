@@ -1,0 +1,249 @@
+{
+  "_doc": "Non-secret configuration for ioneagle-mcp. Copy to ~/.config/ioneagle/integrations.json, fill IDs, and point IONEAGLE_MCP_CONFIG at it. Secrets are NEVER written here: 'secrets' holds references only (env:, file:, keyring:). Every live_writes flag stays false until Scott approves the security review and test results.",
+  "version": "2026-12-13.1",
+  "secrets": {
+    "CON-001": "file:~/.config/ioneagle/secrets/google-registers.json",
+    "CON-002": "file:~/.config/ioneagle/secrets/google-ga4.json",
+    "CON-005": "file:~/.config/ioneagle/secrets/amazon-sp-api.json",
+    "CON-006": "file:~/.config/ioneagle/secrets/amazon-ads-api.json",
+    "CON-017": "file:~/.config/ioneagle/secrets/buffer.json",
+    "CON-018": "file:~/.config/ioneagle/secrets/instagram.json"
+  },
+  "product_master": {
+    "register": "PRODUCT_MASTER",
+    "cells": "A1:Z300",
+    "key_column": "Product ID",
+    "columns": {
+      "ASIN": "asin",
+      "Color": "color",
+      "Thickness (mm)": "thickness_mm",
+      "Pack quantity": "pack_quantity",
+      "Status": "status"
+    },
+    "allowed_parent_asins": [
+      "B0GVPTVSZL"
+    ]
+  },
+  "connectors": {
+    "CON-001": {
+      "system": "Google Sheets API v4 (registers)",
+      "enabled": true,
+      "live_writes": false,
+      "spreadsheets": {
+        "APPROVAL_QUEUE": {
+          "id": "1LUgO8VHewFcyOA8eMlczi6Gr--jhHwZExMK9Ty-xvSc",
+          "tab": "Register",
+          "writable": false
+        },
+        "PRODUCT_MASTER": {
+          "id": "",
+          "tab": "PRODUCT_MASTER",
+          "writable": false
+        },
+        "TASK_REGISTER": {
+          "id": "",
+          "tab": "TASK_REGISTER",
+          "writable": true,
+          "id_pattern": "^[A-Z0-9]{2,6}(-[A-Z0-9]{1,10}){1,4}$"
+        },
+        "WORKFLOW_LOG": {
+          "id": "",
+          "tab": "WORKFLOW_LOG",
+          "writable": true,
+          "id_pattern": "^RUN-[0-9]{3,6}$"
+        },
+        "EXECUTIVE_DASHBOARD": {
+          "id": "1zWrFZ2csM9q2-CG6txVI_ak8Jti3-Thqtz6f5rh-hyM",
+          "tab": "Dashboard",
+          "writable": false
+        }
+      },
+      "rate_limit": {
+        "windows": [
+          {
+            "name": "1m",
+            "limit": 60,
+            "seconds": 60
+          }
+        ],
+        "safety_margin": 0.8
+      },
+      "retry": {
+        "max_attempts": 4,
+        "base_delay_s": 1,
+        "max_delay_s": 32,
+        "deadline_s": 40,
+        "request_timeout_s": 15
+      }
+    },
+    "CON-002": {
+      "system": "Google Analytics Data API v1beta",
+      "enabled": false,
+      "not_provisioned_reason": "GA4 G-9TDLJRHWRX is installed via GTM-TCV2BNQS, but the agency's Google identity has no Viewer access to the property yet.",
+      "property_id": "",
+      "rate_limit": {
+        "windows": [
+          {
+            "name": "1h",
+            "limit": 100,
+            "seconds": 3600
+          },
+          {
+            "name": "24h",
+            "limit": 500,
+            "seconds": 86400
+          }
+        ],
+        "safety_margin": 1.0
+      },
+      "retry": {
+        "max_attempts": 3,
+        "base_delay_s": 1,
+        "max_delay_s": 16,
+        "deadline_s": 55,
+        "request_timeout_s": 30
+      }
+    },
+    "CON-004": {
+      "system": "ioneaglegolf.com public HTTPS (read); no write API",
+      "enabled": true,
+      "live_writes": false,
+      "host": "www.ioneaglegolf.com",
+      "rate_limit": {
+        "windows": [
+          {
+            "name": "1m",
+            "limit": 20,
+            "seconds": 60
+          },
+          {
+            "name": "24h",
+            "limit": 300,
+            "seconds": 86400
+          }
+        ],
+        "safety_margin": 1.0
+      },
+      "retry": {
+        "max_attempts": 3,
+        "base_delay_s": 1,
+        "max_delay_s": 8,
+        "deadline_s": 25,
+        "request_timeout_s": 10
+      }
+    },
+    "CON-005": {
+      "system": "Amazon SP-API Listings Items 2021-08-01",
+      "enabled": false,
+      "live_writes": false,
+      "not_provisioned_reason": "Selling Partner access is waitlisted (owner applied; not admitted as of 2026-12-13).",
+      "seller_id": "",
+      "rate_limit": {
+        "windows": [
+          {
+            "name": "1s",
+            "limit": 5,
+            "seconds": 1
+          },
+          {
+            "name": "1h",
+            "limit": 600,
+            "seconds": 3600
+          }
+        ],
+        "safety_margin": 0.8
+      },
+      "retry": {
+        "max_attempts": 4,
+        "base_delay_s": 1,
+        "max_delay_s": 16,
+        "deadline_s": 50,
+        "request_timeout_s": 20
+      }
+    },
+    "CON-006": {
+      "system": "Amazon Ads API (read only)",
+      "enabled": false,
+      "not_provisioned_reason": "The agency has no Amazon Ads API client of its own; Amazon Ads is read through Adspirer (15 calls/month).",
+      "region": "NA",
+      "profile_id": "1948033249288398",
+      "rate_limit": {
+        "windows": [
+          {
+            "name": "1m",
+            "limit": 30,
+            "seconds": 60
+          },
+          {
+            "name": "24h",
+            "limit": 500,
+            "seconds": 86400
+          }
+        ],
+        "safety_margin": 1.0
+      },
+      "retry": {
+        "max_attempts": 4,
+        "base_delay_s": 1,
+        "max_delay_s": 30,
+        "deadline_s": 55,
+        "request_timeout_s": 20
+      }
+    },
+    "CON-017": {
+      "system": "Buffer GraphQL API",
+      "enabled": false,
+      "live_writes": false,
+      "not_provisioned_reason": "Needs a Buffer API key (Buffer Settings > API) stored in the secret store, and organization_id filled in. The claude.ai Buffer connector keeps working meanwhile.",
+      "organization_id": "",
+      "allowed_channel_ids": [],
+      "rate_limit": {
+        "windows": [
+          {
+            "name": "15m",
+            "limit": 150,
+            "seconds": 900
+          },
+          {
+            "name": "24h",
+            "limit": 600,
+            "seconds": 86400
+          }
+        ],
+        "safety_margin": 0.5
+      },
+      "retry": {
+        "max_attempts": 3,
+        "base_delay_s": 2,
+        "max_delay_s": 30,
+        "deadline_s": 40,
+        "request_timeout_s": 15
+      }
+    },
+    "CON-018": {
+      "system": "Instagram API with Instagram Login",
+      "enabled": false,
+      "live_writes": false,
+      "not_provisioned_reason": "Needs a Meta app with Instagram Login and a long-lived token for the brand account stored in the secret store.",
+      "api_version": "v23.0",
+      "account_username": "",
+      "rate_limit": {
+        "windows": [
+          {
+            "name": "1h",
+            "limit": 150,
+            "seconds": 3600
+          }
+        ],
+        "safety_margin": 1.0
+      },
+      "retry": {
+        "max_attempts": 3,
+        "base_delay_s": 2,
+        "max_delay_s": 30,
+        "deadline_s": 30,
+        "request_timeout_s": 15
+      }
+    }
+  }
+}

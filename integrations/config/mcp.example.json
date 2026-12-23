@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "ioneagle-read": {
+      "command": "python3",
+      "args": [
+        "-I",
+        "integrations/run_server.py",
+        "--profile",
+        "read"
+      ],
+      "env": {
+        "IONEAGLE_MCP_CONFIG": "${IONEAGLE_MCP_CONFIG:-}",
+        "IONEAGLE_EXEC_STATE": "${IONEAGLE_EXEC_STATE:-/mnt/project-files/ioneagle-agency/execution/state}",
+        "IONEAGLE_MCP_CALLER": "read-only"
+      }
+    },
+    "ioneagle-write": {
+      "command": "python3",
+      "args": [
+        "-I",
+        "integrations/run_server.py",
+        "--profile",
+        "write"
+      ],
+      "env": {
+        "IONEAGLE_MCP_CONFIG": "${IONEAGLE_MCP_CONFIG:-}",
+        "IONEAGLE_EXEC_STATE": "${IONEAGLE_EXEC_STATE:-/mnt/project-files/ioneagle-agency/execution/state}",
+        "IONEAGLE_MCP_CALLER": "dispatcher",
+        "IONEAGLE_LIVE_WRITES": "0"
+      }
+    }
+  },
+  "_doc": "Copy into the repo root as .mcp.json (or ~/.claude.json mcpServers) only after Scott approves the security review. Live writes stay off until IONEAGLE_LIVE_WRITES=1 and the connector's live_writes flag are both set."
+}

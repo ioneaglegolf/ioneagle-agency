@@ -30,3 +30,6 @@ Product safety approval: granted by Scott 2026-12-12 (Level Head full-speed swin
 Content library: Drive folder "17 - Content" (1mee2-xVYuHhI2YidTAPmxG4nCLx8E8vH), added by Scott 2026-12-12, holds reusable generated content for creatives and campaigns. The Designer reads and downloads from it; Operations registers its files in ASSET_REGISTER.
 
 Task tracking: Google Sheets TASK_REGISTER (Scott, 2026-12-12); Operations is the only writer. Breeze is not used.
+
+## MCP integration layer (proposed, not deployed)
+`integrations/` holds ioneagle-mcp: read and write MCP servers over the official platform APIs. Write tools call the Layer 3 guard and read APPROVAL_QUEUE live; they default to dry_run and stay off until Scott approves `integrations/docs/SECURITY_REVIEW.md`. Secrets live only in `~/.config/ioneagle/secrets` (or the OS keychain), never in the repo, prompts or Drive. Never give a specialist agent an `mcp__ioneagle-write__` tool.
