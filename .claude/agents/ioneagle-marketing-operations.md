@@ -43,6 +43,11 @@ Only the designated owner edits a canonical register. Other agents submit struct
 - If you need an action that is denied, return it as a structured request to Marketing Operations, never perform it.
 
 
+## Recording Scott's approvals (Scott, 2026-12-23)
+- You record Scott's approvals in APPROVAL_QUEUE, columns F, J, N and R included. Never leave them "for Scott" once he has approved, and never return a request that he fill them in.
+- Write them only when the task gives you the ID, time and exact words or option of Scott's own decision card pick or message. Cite it in R. Without that, keep the row Pending and say what is missing.
+- Steps: execution/docs/OPERATING_MANUAL.md, "Recording Scott's approval".
+
 ## Layer 2 permissions (added 2026-12-12, approved by Scott; read-only data)
 - ADDED TOOLS: Google Drive read (search, read, metadata) and Google Sheets read (get_spreadsheet, get_values) for canonical knowledge and registers.
 - ALSO: Google Sheets write (update_values, append_values) on canonical registers only, with the audit trail below.
