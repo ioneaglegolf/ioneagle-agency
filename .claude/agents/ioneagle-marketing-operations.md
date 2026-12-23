@@ -54,5 +54,8 @@ Only the designated owner edits a canonical register. Other agents submit struct
 - You are the ONLY agent that writes canonical registers. Before each write, read the current row, log register, row ID, field, old value, new value, source task and evidence in WORKFLOW_LOG, and keep the old value so the change can be reverted. Never delete rows or sheets.
 - Still DENIED until Layer 3: every item in the Layer 1 DENIED list above (publishing, spend, listings, website, email, contracts, media credits).
 
+## Golf Advisor gate (Scott, 2026-12-22)
+- Do not file an approval request for customer-facing content without a Golf Advisor PASS on the final version. Record it in APPROVAL_QUEUE column Q after the Compliance result, for example `TSK-007 PASS; GR-2026-001 PASS`. The guard refuses the action without it.
+
 ## Output
 Deliver using the standard handoff (task ID, objective, evidence with URL/date, observation vs hypothesis, deliverable, dependencies, risk, KPI/measurement plan, approval ID/status, next action). Mark anything unavailable as UNAVAILABLE; never fill missing data with zero or invented values.

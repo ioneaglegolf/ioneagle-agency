@@ -1,11 +1,11 @@
 # Layer 3 workflows (Steps 2 to 8)
 
-Every workflow below is enforced in two places: `workflows.json` (stage order and required evidence, checked by `guard/workflow.py`) and the guard plus PreToolUse hook (no external write without an approval record and a one-time ticket). Owners are agent slugs from `.claude/agents/`. Scott is the only approver. A Compliance PASS or a CMO recommendation is never approval.
+Every workflow below is enforced in two places: `workflows.json` (stage order and required evidence, checked by `guard/workflow.py`) and the guard plus PreToolUse hook (no external write without an approval record and a one-time ticket). Owners are agent slugs from `.claude/agents/`. Scott is the only approver. A Golf Advisor PASS, a Compliance PASS or a CMO recommendation is never approval.
 
 Common rules for every external action:
 1. Operations registers the task first (TASK_REGISTER) and logs each stage (WORKFLOW_LOG).
-2. Customer-facing content gets a Compliance PASS from an agent that did not create it, including the product accuracy check against PRODUCT_MASTER and APPROVED_CLAIMS.
-3. Scott approves one exact version, target, spend cap and expiry. Operations records it in APPROVAL_QUEUE columns A to R (structured columns M to R: action type, approved-at UTC, content sha256 list, execution keys, Compliance review, approval source).
+2. Customer-facing copy gets a Golf Advisor PASS on the final version (stage `golf_review`, Scott 2026-12-22). It then gets a Compliance PASS from an agent that did not create it, including the product accuracy check against PRODUCT_MASTER and APPROVED_CLAIMS.
+3. Scott approves one exact version, target, spend cap and expiry. Operations records it in APPROVAL_QUEUE columns A to R (structured columns M to R: action type, approved-at UTC, content sha256 list, execution keys, Compliance and Golf Advisor reviews, approval source).
 4. The dispatcher runs `execution/guard/cli.py authorize`. A denial stops the workflow and escalates; it is never worked around.
 5. After execution: live verification, ledger entry, WORKFLOW_LOG entry, rollback plan on file.
 6. Failures are logged as FAILED and never retried automatically.
@@ -15,7 +15,7 @@ Common rules for every external action:
 ```mermaid
 flowchart LR
   R[Research<br/>social-media] --> P[Content plan<br/>cmo] --> C[Creative<br/>creative-designer] --> W[Copy<br/>copywriter]
-  W --> CR{Compliance<br/>PASS?}
+  W --> GA{Golf Advisor PASS?} --> CR{Compliance PASS?}
   CR -- REVISE/BLOCK --> W
   CR -- PASS --> A{Scott approves<br/>APR exact version}
   A -- no --> X[Stop]
@@ -41,7 +41,7 @@ flowchart LR
   AU[Audit<br/>web-cro] --> PR[Proposal<br/>risk LOW/MED] --> B[Build<br/>before/after sha256, diff]
   B --> ST[Staging preview] --> QA{Technical QA<br/>diff scope + Amazon link check}
   QA -- fail --> B
-  QA --> CR{Compliance PASS?}
+  QA --> GA{Golf Advisor PASS?} --> CR{Compliance PASS?}
   CR --> A{Scott approves APR}
   A --> BK[Backup .bak + hash]
   BK --> D[Deploy<br/>cPanel by Scott, or SFTP with ticket]
@@ -62,7 +62,7 @@ flowchart LR
 flowchart LR
   LA[Listing audit<br/>capture current content] --> K[Keyword analysis<br/>SQP / search terms] --> O[Copy + creative<br/>optimization]
   O --> PC{Policy check<br/>title 75 chars, item highlights,<br/>no prohibited chars/claims}
-  PC --> CR{Compliance PASS?}
+  PC --> GA{Golf Advisor PASS?} --> CR{Compliance PASS?}
   CR --> A{Scott approves APR}
   A --> U{Write path?}
   U -- SP-API admitted --> API[patchListingsItem<br/>VALIDATION_PREVIEW then apply]
@@ -84,7 +84,7 @@ flowchart LR
   TA[Technical audit<br/>crawl, sitemap, schema] --> TD{Topic discovery<br/>value test}
   TD -- thin / duplicate --> STOP[Do not produce]
   TD --> BR[Editorial brief] --> PR[Content production]
-  PR --> CR{Compliance PASS?} --> A{Scott approves APR} --> PUB[Publish via website workflow<br/>backup + ticket]
+  PR --> GA{Golf Advisor PASS?} --> CR{Compliance PASS?} --> A{Scott approves APR} --> PUB[Publish via website workflow<br/>backup + ticket]
   PUB --> VI[Verify live, JSON-LD valid,<br/>sitemap, index status in GSC]
   VI --> VM[Visibility: GSC clicks, AEO panel]
 ```
@@ -98,7 +98,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   RD{Readiness<br/>economics + tracking + inventory} -- not verified --> NO[No activation]
-  RD --> DR[Campaign draft<br/>cap + stop rules] --> CR{Compliance PASS?}
+  RD --> DR[Campaign draft<br/>cap + stop rules] --> GA{Golf Advisor PASS?} --> CR{Compliance PASS?}
   CR --> A{Scott approves APR<br/>with numeric cap}
   A --> LA[Scott launches in console<br/>created paused first]
   LA --> MO[Analyst retrieval<br/>daily, rationed]
@@ -115,8 +115,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  J[Journey design] --> CC{Consent check<br/>opt-in basis on record} --> CP[Copy] --> CR{Compliance} --> A{Scott APR} --> SEND[Send<br/>Scott / platform] --> ME[Measure]
-  PR[Creator research<br/>public sources] --> RI[Fit, usage rights,<br/>FTC disclosure plan] --> OD[Outreach draft] --> CR2{Compliance} --> A2{Scott APR} --> S2[Scott sends] --> REC[Record consent + rights<br/>PARTNER_PIPELINE]
+  J[Journey design] --> CC{Consent check<br/>opt-in basis on record} --> CP[Copy] --> GA{Golf Advisor PASS?} --> CR{Compliance PASS?} --> A{Scott APR} --> SEND[Send<br/>Scott / platform] --> ME[Measure]
+  PR[Creator research<br/>public sources] --> RI[Fit, usage rights,<br/>FTC disclosure plan] --> OD[Outreach draft] --> GA2{Golf Advisor PASS?} --> CR2{Compliance PASS?} --> A2{Scott APR} --> S2[Scott sends] --> REC[Record consent + rights<br/>PARTNER_PIPELINE]
 ```
 
 - No email platform is connected and Amazon buyer contact is restricted by Amazon's communication rules, so lifecycle is limited to education content and an opt-in list that does not exist yet. LIFECYCLE_FLOWS FLOW-002/003 are retired (DEC-004).

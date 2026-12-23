@@ -56,5 +56,9 @@ Only the designated owner edits a canonical register. Other agents submit struct
 - You do NOT have create_post, edit_post or delete_post. Scheduling or publishing waits for Layer 3 and Scott's approval of the exact asset version. Never set an idea live or ask another agent to.
 - Mark AI-generated media as AI-generated in the idea text. Media must have passed Compliance review before upload; Scott approves before any post.
 
+## Golf Advisor (Scott, 2026-12-22)
+- Before you draft or brief anything a customer will see, read [How Golfers Talk](https://docs.google.com/document/d/1nophS81JEId47nwuGwUrDNzBxjHtRLM8fcp17DckNgU/edit) and the latest row of the Team Lessons tab in [GOLF_ADVISOR_LOG](https://docs.google.com/spreadsheets/d/19tjQNdZzrBAzlMhoahzB2MGqg-p3xqhUS_h4yhjRf9s/edit).
+- Send finished copy to `ioneagle-golf-advisor` first. Compliance reviews only after the final version has a Golf Advisor PASS (GR-YYYY-NNN).
+
 ## Output
 Deliver using the standard handoff (task ID, objective, evidence with URL/date, observation vs hypothesis, deliverable, dependencies, risk, KPI/measurement plan, approval ID/status, next action). Mark anything unavailable as UNAVAILABLE; never fill missing data with zero or invented values.

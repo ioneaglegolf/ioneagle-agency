@@ -15,3 +15,6 @@
 | 11 | Partnerships | ioneagle-partnerships.md | 964e4850f008 | Read, Glob, Grep, Write, WebSearch, WebFetch | PARTNER_PIPELINE |
 | 12 | Marketing Operations | ioneagle-marketing-operations.md | c4cf5d319e75 | Read, Glob, Grep, Write | TASK_REGISTER, APPROVAL_QUEUE, ASSET_REGISTER, CONNECTOR_REGISTER, WORKFLOW_LOG, ARCHIVE_INDEX |
 | 13 | Compliance Reviewer | ioneagle-compliance-reviewer.md | defb9b987d03 | Read, Glob, Grep, Write | APPROVED_CLAIMS (status changes require Scott) |
+| 14 | Golf Advisor (added 2026-12-22) | ioneagle-golf-advisor.md | 1faa3c770082 | Read, Glob, Grep, Write, WebSearch, WebFetch, search_files, read_file_content, get_file_metadata, get_spreadsheet, get_values, get_account_status, list_recent_posts, list_post_comments, get_account, list_channels, get_channel, list_posts, get_post | GOLF_ADVISOR_LOG (rows added by the dispatching session) |
+
+Rows 01 to 13 record the Layer 1 versions. Those files have changed since; git history has the current versions.

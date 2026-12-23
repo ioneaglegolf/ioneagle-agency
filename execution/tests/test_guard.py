@@ -55,7 +55,7 @@ class Base(unittest.TestCase):
                     "CMO via Operations", "Scott", "0", "2026-12-13", "2026-12-15T18:30:00-07:00", "Approved", "test", "",
                     "social.schedule_post", "2026-12-13T00:00:00Z",
                     f"{sha256_file(self.video)}; {sha256_file(self.caption)}", "T01:IG:AST-016v1",
-                    "TSK-007 PASS", "owner:decision-card cmsg_test"]
+                    "TSK-007 PASS; GR-2026-001 PASS", "owner:decision-card cmsg_test"]
         self.req = {
             "action_type": "social.schedule_post", "origin": "agency_workflow",
             "tool_name": "mcp__Buffer__create_post",
@@ -63,6 +63,7 @@ class Base(unittest.TestCase):
             "target": {"channel_id": IG}, "approval_id": "APR-T01", "execution_key": "T01:IG:AST-016v1",
             "content": [{"path": self.video}, {"path": self.caption, "payload_field_verbatim": "text"}],
             "compliance_review": {"id": "TSK-007", "result": "PASS"},
+            "golf_review": {"id": "GR-2026-001", "result": "PASS"},
             "product_facts": [{"product_id": "SP-BEG", "asin": "B0GVPXQ467", "color": "green", "thickness_mm": "5.0"}],
             "connector_id": "CON-017", "spend": {"amount": 0},
         }
@@ -134,6 +135,16 @@ class Step1Authorization(Base):
     def test_compliance_review_mandatory(self):
         r = dict(self.req, compliance_review={})
         self.assertIn("ACCURACY_REVIEW_MISSING", self.codes(self.run_auth(r)))
+
+    def test_golf_review_mandatory(self):
+        for golf in ({}, {"id": "GR-2026-001", "result": "ADJUST"}, {"id": "TSK-007", "result": "PASS"}, {"result": "PASS"}):
+            self.assertIn("GOLF_REVIEW_MISSING", self.codes(self.run_auth(dict(self.req, golf_review=golf))), golf)
+
+    def test_golf_review_must_be_recorded_as_pass_on_approval(self):
+        for col in ("TSK-007 PASS", "TSK-007 PASS; GR-2026-002 PASS", "TSK-007 PASS; GR-2026-0011 PASS",
+                    "TSK-007 PASS; GR-2026-001 ADJUST", "GR-2026-001 ADJUST; TSK-007 PASS"):
+            row = list(self.row); row[16] = col
+            self.assertIn("GOLF_REVIEW_MISMATCH", self.codes(self.run_auth(row=row)), col)
 
     def test_forbidden_actions(self):
         r = dict(self.req, action_type="website.change_payment_security_dns")
@@ -298,6 +309,11 @@ class Step9Reliability(Base):
             self.assertTrue(w.advance(st, ev)[0], st)
         ok, why = w.advance("schedule", {"ticket_id": "TKT"})
         self.assertFalse(ok); self.assertIn("OUT_OF_ORDER", why[0])
+        ok, why = w.advance("compliance", {"review_id": "TSK-7", "review_result": "PASS"})
+        self.assertFalse(ok); self.assertIn("OUT_OF_ORDER", why[0])
+        ok, why = w.advance("golf_review", {"golf_review_id": "GR-2026-001", "golf_review_result": "ADJUST"})
+        self.assertFalse(ok); self.assertIn("MISSING_EVIDENCE", why[0])
+        self.assertTrue(w.advance("golf_review", {"golf_review_id": "GR-2026-001", "golf_review_result": "PASS"})[0])
         ok, why = w.advance("compliance", {"review_id": "TSK-7", "review_result": "REVISE"})
         self.assertFalse(ok); self.assertIn("MISSING_EVIDENCE", why[0])
 
@@ -354,12 +370,13 @@ class BrandStoreDraft(Base):
         self.srow = ["APR-T14", "Build Brand Store draft", "Amazon Seller Central, Stores, IONEAGLE GOLF brand", "V4 set",
                      "CMO via Operations", "Scott", "0", "2026-12-13", "2026-12-20T23:59:00-07:00", "Approved", "test", "",
                      "amazon.store_build_draft", "2026-12-13T00:00:00Z", sha256_file(self.tile), "T14:STORE-DRAFT:v4",
-                     "TSK-042 r4 PASS", "owner:decision-card cmsg_test"]
+                     "TSK-042 r4 PASS; GR-2026-002 PASS", "owner:decision-card cmsg_test"]
         self.sreq = {"action_type": "amazon.store_build_draft", "origin": "owner", "tool_name": "human:seller_central",
                      "tool_input": {"work_order": "Build Store draft from V4 set; do not submit"},
                      "target": {"store_brand": "IONEAGLE GOLF"}, "approval_id": "APR-T14",
                      "execution_key": "T14:STORE-DRAFT:v4", "content": [{"path": self.tile}],
-                     "compliance_review": {"id": "TSK-042", "result": "PASS"}, "spend": {"amount": 0}}
+                     "compliance_review": {"id": "TSK-042", "result": "PASS"},
+                     "golf_review": {"id": "GR-2026-002", "result": "PASS"}, "spend": {"amount": 0}}
 
     def test_draft_build_allowed_with_matching_approval(self):
         d = self.guard().authorize(self.sreq, load_approvals({"values": [self.header, self.srow]}))
@@ -388,6 +405,7 @@ class AgentToolScope(unittest.TestCase):
             self.assertFalse(tools & external, f"{fn} holds external write tools {tools & external}")
             if fn != "ioneagle-marketing-operations.md":
                 self.assertNotIn("mcp__Google_Sheets__append_values", tools, fn)
+                self.assertNotIn("mcp__Google_Sheets__update_values", tools, fn)
             if fn != "ioneagle-creative-designer.md":
                 self.assertFalse({t for t in tools if t.startswith("mcp__Invideo_MCP__")}, fn)
 

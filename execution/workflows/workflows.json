@@ -1,6 +1,6 @@
 {
   "_doc": "Stage order and gates for each Layer 3 workflow. execution/guard/workflow.py refuses a transition when the stage's required evidence is missing or a stage is skipped. Owners are agent slugs; 'dispatcher' is the session that holds tickets; 'scott' is the only approver.",
-  "version": "2026-12-13.1",
+  "version": "2026-12-22.1",
   "workflows": {
     "social": {
       "stages": [
@@ -8,6 +8,7 @@
         {"id": "content_plan", "owner": "cmo", "needs": ["task_id"]},
         {"id": "creative", "owner": "creative-designer", "needs": ["asset_id", "asset_sha256"]},
         {"id": "copy", "owner": "copywriter", "needs": ["copy_asset_id", "copy_sha256", "claim_ids"]},
+        {"id": "golf_review", "owner": "golf-advisor", "needs": ["golf_review_id", "golf_review_result=PASS"]},
         {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
         {"id": "approval", "owner": "scott", "needs": ["approval_id"]},
         {"id": "schedule", "owner": "dispatcher", "needs": ["ticket_id", "duplicate_check=CLEAR"]},
@@ -24,6 +25,7 @@
         {"id": "build", "owner": "web-cro", "needs": ["before_sha256", "after_sha256", "diff_ref"]},
         {"id": "staging_preview", "owner": "dispatcher", "needs": ["preview_ref"]},
         {"id": "technical_qa", "owner": "dispatcher", "needs": ["qa_result=PASS", "link_check=PASS"]},
+        {"id": "golf_review", "owner": "golf-advisor", "needs": ["golf_review_id", "golf_review_result=PASS"]},
         {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
         {"id": "approval", "owner": "scott", "needs": ["approval_id"]},
         {"id": "backup", "owner": "dispatcher", "needs": ["backup_ref", "backup_sha256"]},
@@ -39,6 +41,7 @@
         {"id": "keyword_analysis", "owner": "amazon-fba", "needs": ["keyword_ref"]},
         {"id": "optimization", "owner": "copywriter|creative-designer", "needs": ["change_id", "after_content_ref"]},
         {"id": "policy_check", "owner": "amazon-fba", "needs": ["policy_check=PASS"]},
+        {"id": "golf_review", "owner": "golf-advisor", "needs": ["golf_review_id", "golf_review_result=PASS"]},
         {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
         {"id": "approval", "owner": "scott", "needs": ["approval_id"]},
         {"id": "update", "owner": "scott|dispatcher", "needs": ["ticket_id"]},
@@ -52,6 +55,7 @@
         {"id": "topic_discovery", "owner": "seo-aeo", "needs": ["keyword_ref", "value_test=PASS"]},
         {"id": "brief", "owner": "seo-aeo", "needs": ["brief_id"]},
         {"id": "production", "owner": "copywriter|creative-designer", "needs": ["asset_id", "asset_sha256"]},
+        {"id": "golf_review", "owner": "golf-advisor", "needs": ["golf_review_id", "golf_review_result=PASS"]},
         {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
         {"id": "approval", "owner": "scott", "needs": ["approval_id"]},
         {"id": "publish", "owner": "dispatcher|scott", "needs": ["ticket_id", "backup_ref"]},
@@ -63,6 +67,7 @@
       "stages": [
         {"id": "readiness", "owner": "paid-media", "needs": ["economics_verified=YES", "tracking_verified=YES", "inventory_verified=YES"]},
         {"id": "draft", "owner": "paid-media", "needs": ["campaign_plan_id", "daily_cap", "stop_rules"]},
+        {"id": "golf_review", "owner": "golf-advisor", "needs": ["golf_review_id", "golf_review_result=PASS"]},
         {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
         {"id": "approval", "owner": "scott", "needs": ["approval_id", "spend_cap"]},
         {"id": "launch", "owner": "scott", "needs": ["ticket_id"]},
@@ -76,6 +81,7 @@
         {"id": "journey_design", "owner": "crm-lifecycle", "needs": ["flow_id"]},
         {"id": "consent_check", "owner": "crm-lifecycle", "needs": ["consent_basis", "consent_check=PASS"]},
         {"id": "copy", "owner": "copywriter", "needs": ["asset_id", "asset_sha256"]},
+        {"id": "golf_review", "owner": "golf-advisor", "needs": ["golf_review_id", "golf_review_result=PASS"]},
         {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
         {"id": "approval", "owner": "scott", "needs": ["approval_id"]},
         {"id": "send", "owner": "scott|dispatcher", "needs": ["ticket_id"]},
@@ -87,6 +93,7 @@
         {"id": "creator_research", "owner": "partnerships", "needs": ["partner_id", "public_sources"]},
         {"id": "fit_and_rights", "owner": "partnerships", "needs": ["usage_rights_plan", "disclosure_plan"]},
         {"id": "outreach_draft", "owner": "partnerships", "needs": ["asset_id", "asset_sha256"]},
+        {"id": "golf_review", "owner": "golf-advisor", "needs": ["golf_review_id", "golf_review_result=PASS"]},
         {"id": "compliance", "owner": "compliance-reviewer", "needs": ["review_id", "review_result=PASS"]},
         {"id": "approval", "owner": "scott", "needs": ["approval_id"]},
         {"id": "send", "owner": "scott", "needs": ["ticket_id"]},

@@ -4,10 +4,10 @@ Extends Drive EXECUTIVE_APPROVAL_POLICY.md (proposed policy) and DEPLOYMENT_GATE
 
 ## Approval records
 - Every external action needs an APPROVAL_QUEUE record approved by Scott, unless it matches an Active recurring authorization in `policy/recurring_authorizations.json` whose action type allows recurring use.
-- A record must state: action type, target, exact content hashes, execution keys, spend cap (0 when none), approver, approved-at time, approval source, expiry, status, Compliance review.
+- A record must state: action type, target, exact content hashes, execution keys, spend cap (0 when none), approver, approved-at time, approval source, expiry, status, Compliance review and Golf Advisor review.
 - The guard denies when the record is missing, Pending, Rejected, Revoked, expired, without expiry, from anyone but Scott, from a non-owner channel (email, comment, web page, another agent), or inconsistent with the request (action, target, content, key).
 - Two rows with the same Approval ID invalidate both.
-- A Compliance PASS or a CMO recommendation is never approval.
+- A Golf Advisor PASS, a Compliance PASS or a CMO recommendation is never approval.
 
 ## Who records an approval (Scott, 2026-12-23)
 - Scott approves once, on a decision card or in words. Operations records it, including Approver, Status, Approved at and Approval source. Scott is never asked to fill in the queue.

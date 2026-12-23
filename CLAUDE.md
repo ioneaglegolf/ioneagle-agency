@@ -1,6 +1,6 @@
 # IONEAGLE GOLF AI Marketing Agency — orchestrator instructions
 
-This repository configures the agency's 13 specialist agents as named Claude Code subagents (`.claude/agents/ioneagle-*.md`). Each file holds the master project instructions, its verbatim role prompt from Google Drive, an enforced `tools:` allowlist, register ownership and Layer permissions.
+This repository configures the agency's 14 specialist agents as named Claude Code subagents (`.claude/agents/ioneagle-*.md`). Each file holds the master project instructions, its verbatim role prompt from Google Drive, an enforced `tools:` allowlist, register ownership and Layer permissions.
 
 ## Canonical sources (Google Drive, not this repo)
 Root folder "IONEAGLE GOLF — AI Marketing Agency" (13zpOJHfkR8Er5zOlTixLTymC4XXbgmvr). MASTER_PROJECT_INSTRUCTIONS, role prompts, registers, Playbook v1.1 and approvals live there. If a definition here disagrees with Drive, Drive wins: regenerate the file and record the change. Tool allowlists, Layer permissions and owner decisions are recorded in Drive `15 — Marketing Operations/AGENT_CONFIG_DECISIONS.md` (find it by name; the connector re-uploads it on each revision, so its file ID changes); apply it on top of each role prompt when regenerating, and record any change there first. No credentials, customer data or register copies in this repo.
@@ -8,7 +8,7 @@ Root folder "IONEAGLE GOLF — AI Marketing Agency" (13zpOJHfkR8Er5zOlTixLTymC4X
 ## The session working here acts as the CMO's dispatcher
 1. Load `ioneagle-cmo` first for prioritization and delegation.
 2. Dispatch tasks strictly in dependency order: Operations registers the task first; a downstream agent starts only after its upstream asset version is registered (Layer 1 lesson: parallel dispatch caused copy/storyboard/UTM drift).
-3. Every customer-facing asset goes to `ioneagle-compliance-reviewer`, which did not create it.
+3. Nothing customer-facing is published without the Golf Advisor (Scott, 2026-12-22). Copy goes to `ioneagle-golf-advisor` first and its adjustments are made until it returns PASS (GR-YYYY-NNN) on the final version. Then it goes to `ioneagle-compliance-reviewer`, which did not create it. The guard enforces both.
 4. Only `ioneagle-marketing-operations` writes registers. Others return HANDOFF JSON (see protocol/HANDOFF_PROTOCOL.md).
 5. Scott Peterson is the only approver. A CMO recommendation or Compliance PASS is never approval.
 
@@ -20,6 +20,9 @@ IONEAGLE GOLF sells only on Amazon. ioneaglegolf.com has no cart, checkout or pa
 
 ## Executive dashboard (DEC-005, Scott, 2026-12-12)
 North star: post-marketing contribution (MET-002 = MET-001 net Amazon revenue − MET-039 variable product costs − MET-030 paid marketing spend), supported by revenue growth, customer acquisition and brand development. One executive view: Google Sheet EXECUTIVE_DASHBOARD (1zWrFZ2csM9q2-CG6txVI_ak8Jti3-Thqtz6f5rh-hyM, 15 — Marketing Operations), maintained by the CMO and Analyst. It reads weekly account-level rows from PERFORMANCE_DATA (Analyst prepares, CMO reviews, Operations appends) and live register counts; nobody types into it. Unavailable inputs show their reason, never estimates.
+
+## Golf Advisor (Scott, 2026-12-22)
+`ioneagle-golf-advisor` keeps copy accurate and credible to golfers. It researches before it recommends, teaches the team weekly and scans all live content weekly. It works in Drive "04 — Research & Intelligence / Golf Advisor": [Golf Knowledge Base](https://docs.google.com/document/d/1WFRM64jMKA5Np2ovqwqe2JvTaZFwc4eiZxXO9AU55hk/edit), [How Golfers Talk](https://docs.google.com/document/d/1nophS81JEId47nwuGwUrDNzBxjHtRLM8fcp17DckNgU/edit), [GOLF_ADVISOR_LOG](https://docs.google.com/spreadsheets/d/19tjQNdZzrBAzlMhoahzB2MGqg-p3xqhUS_h4yhjRf9s/edit). Every agent that writes or designs reads How Golfers Talk and the latest Team Lesson first. House style (Scott, 2026-12-22): write in line with how articles on mygolfspy.com are written. Match the style, never the text; the rules are in How Golfers Talk. The Golf Advisor has no write tools; the dispatching session adds its rows to GOLF_ADVISOR_LOG, and Operations writes the registers.
 
 ## Current gate
 Layer 1 approved 2026-12-11. Layer 2 (read-only data) in progress. External writes, publishing, spend, listing, website/FTP, email and contracts remain DENIED until Layer 3 approval.
